@@ -1,1 +1,224 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103d32">
+<title>YEMBER | Driver Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f1f5f1;color:#18372d}
+header{background:#103d32;color:white;padding:24px 20px;border-radius:0 0 22px 22px}
+.brand{font-size:27px;font-weight:900;letter-spacing:4px}
+.tag{font-size:10px;color:#b8d7c5;letter-spacing:2px;margin-top:5px}
+header h1{font-size:23px;margin-top:22px}
+main{max-width:600px;margin:auto;padding:15px}
+.card{background:white;padding:17px;border-radius:17px;margin-bottom:14px;box-shadow:0 4px 18px #163b3010}
+h2{font-size:16px;margin-bottom:12px}
+input{width:100%;padding:13px;border:1px solid #dce8df;border-radius:10px;font-size:14px;margin:8px 0}
+button{border:0;border-radius:11px;padding:13px;font-weight:bold;cursor:pointer}
+.primary{width:100%;background:#103d32;color:white;margin-top:10px}
+.accept{background:#16734e;color:white;width:100%;margin-top:12px}
+.refresh{background:#e7f2ea;color:#145b42;width:100%}
+#status{font-size:13px;line-height:1.6;margin-top:12px;overflow-wrap:anywhere}
+.uid{font-size:12px;background:#f1f5f1;padding:10px;border-radius:9px;overflow-wrap:anywhere;margin-top:8px}
+.ride{border:1px solid #e1e9e2;border-radius:13px;padding:14px;margin-top:12px}
+.ride p{font-size:13px;line-height:1.7;margin-top:7px;overflow-wrap:anywhere}
+.fare{font-size:23px;font-weight:bold;color:#16734e;margin-top:8px}
+.muted{font-size:11px;color:#77867e;margin-top:8px}
+footer{text-align:center;color:#89968e;font-size:11px;padding:20px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">YEMBER</div>
+ <div class="tag">EVERY ROAD. ONE KASHMIR.</div>
+ <h1>Driver Dashboard</h1>
+</header>
+
+<main>
+
+ <section class="card">
+  <h2>🚘 Driver access</h2>
+  <p class="muted">Enter your display name. Driver access must be approved before you can view passenger requests.</p>
+  <input id="driverName" placeholder="Your driver name" maxlength="50">
+  <div class="muted">Your driver account ID:</div>
+  <div class="uid" id="driverUid">Connecting...</div>
+  <button class="primary" id="refreshButton">Check access & load rides</button>
+  <div id="status" role="status" aria-live="polite">Connecting to YEMBER...</div>
+ </section>
+
+ <section class="card">
+  <h2>📋 Available ride requests</h2>
+  <div id="rides">
+   <p class="muted">Your available rides will appear here after approval.</p>
+  </div>
+ </section>
+
+</main>
+
+<footer>YEMBER © 2026 · Driver Portal · Muzaffarabad, AJK</footer>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+ getAuth,
+ signInAnonymously
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+ getFirestore,
+ collection,
+ query,
+ where,
+ getDocs,
+ doc,
+ updateDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
+ authDomain: "yember-f44d6.firebaseapp.com",
+ projectId: "yember-f44d6",
+ storageBucket: "yember-f44d6.firebasestorage.app",
+ messagingSenderId: "576593620410",
+ appId: "1:576593620410:web:ebc0f4a14c2b490e534183"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const statusBox = document.getElementById("status");
+const ridesBox = document.getElementById("rides");
+const uidBox = document.getElementById("driverUid");
+const refreshButton = document.getElementById("refreshButton");
+
+function status(message, color = "#24734e") {
+ statusBox.textContent = message;
+ statusBox.style.color = color;
+}
+
+function makeText(tag, value, className) {
+ const element = document.createElement(tag);
+ element.textContent = value;
+ if (className) element.className = className;
+ return element;
+}
+
+async function start() {
+ try {
+  if (!auth.currentUser) {
+   await signInAnonymously(auth);
+  }
+
+  uidBox.textContent = auth.currentUser.uid;
+  status("Driver account created. Access approval is required.");
+ } catch (error) {
+  status("Connection error: " + error.message, "#c0392b");
+ }
+}
+
+async function loadRides() {
+ refreshButton.disabled = true;
+ ridesBox.replaceChildren();
+ status("Checking driver approval...");
+
+ try {
+  if (!auth.currentUser) {
+   await signInAnonymously(auth);
+  }
+
+  uidBox.textContent = auth.currentUser.uid;
+
+  const ridesQuery = query(
+   collection(db, "rideRequests"),
+   where("status", "==", "requested")
+  );
+
+  const result = await getDocs(ridesQuery);
+
+  if (result.empty) {
+   ridesBox.appendChild(
+    makeText("p", "No available rides right now.", "muted")
+   );
+   status("Access approved. No new rides are available.");
+   return;
+  }
+
+  result.forEach(rideDoc => {
+   const ride = rideDoc.data();
+   const card = document.createElement("div");
+   card.className = "ride";
+
+   card.appendChild(makeText("h2", ride.vehicle || "Ride request"));
+   card.appendChild(makeText("p", "Pickup: " + (ride.pickup || "Not provided")));
+   card.appendChild(makeText("p", "Destination: " + (ride.destination || "Not provided")));
+   card.appendChild(makeText("p", "Vehicle: " + (ride.vehicle || "Not provided")));
+   card.appendChild(makeText("div", "Rs. " + ride.fare, "fare"));
+
+   const acceptButton = makeText("button", "Accept this ride");
+   acceptButton.className = "accept";
+
+   acceptButton.addEventListener("click", async () => {
+    acceptButton.disabled = true;
+    acceptButton.textContent = "Accepting...";
+
+    try {
+     const driverName =
+      document.getElementById("driverName").value.trim() || "YEMBER Driver";
+
+     await updateDoc(doc(db, "rideRequests", rideDoc.id), {
+      status: "accepted",
+      driverUid: auth.currentUser.uid,
+      driverName: driverName,
+      acceptedAt: serverTimestamp()
+     });
+
+     status("Ride accepted successfully! Request: " + rideDoc.id);
+     await loadRides();
+
+    } catch (error) {
+     status("Could not accept ride: " + error.message, "#c0392b");
+     acceptButton.disabled = false;
+     acceptButton.textContent = "Accept this ride";
+    }
+   });
+
+   card.appendChild(acceptButton);
+   ridesBox.appendChild(card);
+  });
+
+  status("Available ride requests loaded.");
+
+ } catch (error) {
+  console.error(error);
+  ridesBox.appendChild(
+   makeText("p", "Ride requests could not be loaded.", "muted")
+  );
+  status(
+   "Access denied or connection error: " + error.message,
+   "#c0392b"
+  );
+ } finally {
+  refreshButton.disabled = false;
+ }
+}
+
+refreshButton.addEventListener("click", loadRides);
+
+start();
+
+</script>
+
+</body>
+</html>
+
