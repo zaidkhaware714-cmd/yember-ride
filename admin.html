@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103d32">
+<title>YEMBER | Admin Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f1f5f1;color:#18352c}
+header{background:#103d32;color:white;padding:22px}
+header h1{font-size:25px}
+header p{margin-top:5px;color:#c9ddd3}
+main{max-width:850px;margin:25px auto;padding:15px}
+.panel{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 14px #00000010}
+h2{font-size:20px;margin-bottom:16px}
+input{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #ccd8d0;border-radius:8px;font-size:16px}
+button{border:0;border-radius:8px;padding:12px 16px;background:#176b4d;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin:5px 5px 5px 0}
+button:disabled{opacity:.5}
+.reject{background:#a83232}
+.secondary{background:#52665d}
+#message{padding:12px;margin-top:12px;border-radius:8px;background:#edf4ef;white-space:pre-wrap}
+.driver{border:1px solid #dce6df;border-radius:10px;padding:15px;margin:12px 0}
+.driver h3{margin-bottom:9px}
+.driver p{margin:5px 0;color:#52665d;overflow-wrap:anywhere}
+.status{font-weight:bold;color:#176b4d}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+<header>
+<h1>YEMBER ADMIN</h1>
+<p>Private Administration Panel</p>
+</header>
+
+<main>
+<section class="panel" id="loginPanel">
+<h2>Administrator Login</h2>
+<label>Email address</label>
+<input id="email" type="email" placeholder="Admin email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Admin password">
+<button id="loginBtn">Login</button>
+<div id="loginMessage"></div>
+</section>
+
+<section class="panel hidden" id="dashboard">
+<h2>Driver Applications</h2>
+<p id="adminInfo"></p>
+<button id="loadBtn">Refresh Applications</button>
+<button id="logoutBtn" class="secondary">Logout</button>
+<div id="message">Login to manage applications.</div>
+<div id="drivers"></div>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+getAuth,
+signInWithEmailAndPassword,
+signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+getFirestore,
+collection,
+getDocs,
+doc,
+updateDoc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
+authDomain: "yember-f44d6.firebaseapp.com",
+projectId: "yember-f44d6",
+storageBucket: "yember-f44d6.firebasestorage.app",
+messagingSenderId: "576593620410",
+appId: "1:576593620410:web:ebc0f4a14c2b490e534183"
+};
+
+// Admin account UID
+const ADMIN_UID = "vNjDjxz1hOXY73DVR7iVuHrfees2";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+const loginMessage = document.getElementById("loginMessage");
+const message = document.getElementById("message");
+const driversBox = document.getElementById("drivers");
+
+document.getElementById("loginBtn").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  loginMessage.textContent = "Signing in...";
+
+  try {
+    const result = await signInWithEmailAndPassword(auth,email,password);
+
+    if (result.user.uid !== ADMIN_UID) {
+      await signOut(auth);
+      loginMessage.textContent = "Access denied. This account is not the YEMBER administrator.";
+      return;
+    }
+
+    showDashboard(result.user);
+  } catch(error) {
+    loginMessage.textContent = "Login error: " + error.message;
+  }
+};
+
+function showDashboard(user) {
+  loginPanel.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  document.getElementById("adminInfo").textContent =
+    "Administrator verified: " + user.email;
+  loadDrivers();
+}
+
+async function loadDrivers() {
+  driversBox.replaceChildren();
+  message.textContent = "Loading driver applications...";
+
+  try {
+    const snapshot = await getDocs(collection(db,"drivers"));
+
+    if (snapshot.empty) {
+      message.textContent = "No driver applications found yet.";
+      return;
+    }
+
+    message.textContent = snapshot.size + " driver record(s) found.";
+
+    snapshot.forEach((driverDoc) => {
+      const data = driverDoc.data();
+
+      const card = document.createElement("div");
+      card.className = "driver";
+
+      const heading = document.createElement("h3");
+      heading.textContent = data.name || "Unnamed driver";
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Phone: " + (data.phone || "Not provided") +
+        " | Vehicle: " + (data.vehicle || "Not provided");
+
+      const status = document.createElement("p");
+      status.className = "status";
+      status.textContent = "Status: " + (data.status || "pending");
+
+      card.append(heading,details,status);
+
+      const approve = document.createElement("button");
+      approve.textContent = "Approve";
+      approve.onclick = () => changeStatus(driverDoc.id,"approved");
+
+      const reject = document.createElement("button");
+      reject.textContent = "Reject";
+      reject.className = "reject";
+      reject.onclick = () => changeStatus(driverDoc.id,"rejected");
+
+      card.append(approve,reject);
+      driversBox.append(card);
+    });
+
+  } catch(error) {
+    message.textContent =
+      "Could not load applications: " + error.message +
+      "\nFirestore administrator permissions are not configured yet.";
+  }
+}
+
+async function changeStatus(driverId,newStatus) {
+  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+    message.textContent = "Administrator verification failed.";
+    return;
+  }
+
+  if (!confirm("Change this driver's status to " + newStatus + "?")) return;
+
+  try {
+    await updateDoc(doc(db,"drivers",driverId),{
+      status:newStatus
+    });
+
+    message.textContent = "Driver status updated.";
+    loadDrivers();
+  } catch(error) {
+    message.textContent =
+      "Update blocked: " + error.message +
+      "\nWe still need to configure secure Firestore rules.";
+  }
+}
+
+document.getElementById("loadBtn").onclick = loadDrivers;
+
+document.getElementById("logoutBtn").onclick = async () => {
+  await signOut(auth);
+  dashboard.classList.add("hidden");
+  loginPanel.classList.remove("hidden");
+  driversBox.replaceChildren();
+  document.getElementById("password").value = "";
+  loginMessage.textContent = "You have logged out.";
+};
+</script>
+</body>
+</html>
