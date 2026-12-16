@@ -3,353 +3,118 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#103d32">
 <title>YEMBER | Kashmir Rides</title>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f1f5f1;color:#18372d}
-header{background:#103d32;color:white;padding:22px 20px 25px;border-radius:0 0 24px 24px}
-.brand{font-size:28px;font-weight:900;letter-spacing:4px}
-.tag{font-size:10px;color:#b8d7c5;letter-spacing:2px;margin-top:5px}
-.headerline{display:flex;justify-content:space-between;align-items:center}
-.city{font-size:12px;background:#ffffff18;padding:9px 12px;border-radius:20px}
-h1{font-size:25px;margin-top:22px;line-height:1.3}
-main{max-width:540px;margin:auto;padding:15px}
-.card{background:white;padding:17px;border-radius:18px;margin-bottom:14px;box-shadow:0 4px 18px #163b3010}
-h2{font-size:16px;margin-bottom:14px}
-#map{height:260px;width:100%;border-radius:14px;z-index:1}
-.mapnote{font-size:11px;color:#77867e;margin-top:10px}
-.field{display:flex;gap:10px;align-items:center;background:#f2f6f2;padding:13px;border-radius:12px;margin-bottom:10px}
-.field input{border:0;background:none;outline:none;width:100%;font-size:14px;color:#18372d}
-.dot{height:10px;width:10px;border-radius:50%;background:#16976b;flex-shrink:0}
-.dot.orange{background:#e6a13a}
-.locbtn{border:0;background:#e7f2ea;color:#145b42;padding:10px;border-radius:10px;font-weight:bold;width:100%;margin-top:4px}
-.vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.vehicle{border:1px solid #e1e9e2;background:white;padding:13px 5px;border-radius:13px;text-align:center;color:#254c3b}
-.vehicle.selected{border:2px solid #16734e;background:#edf7f0}
-.vehicle .emoji{font-size:24px;display:block;margin-bottom:7px}
-.vehicle b{font-size:13px}
-.vehicle small{display:block;font-size:10px;color:#839087;margin-top:5px}
-.farebox{display:flex;align-items:center;border:1px solid #dce8df;border-radius:12px;padding:12px}
-.farebox span{font-weight:bold;font-size:20px}
-.farebox input{border:0;outline:none;font-size:24px;font-weight:bold;color:#164c37;width:100%;padding-left:8px}
-.primary{width:100%;border:0;background:#103d32;color:white;padding:16px;border-radius:13px;font-size:16px;font-weight:bold;margin-top:13px}
-.primary:disabled{opacity:.6;cursor:wait}
-.notice{font-size:11px;color:#66786d;line-height:1.6;background:#e7f1e9;padding:13px;border-radius:12px}
-footer{text-align:center;color:#89968e;font-size:11px;padding:20px}
-#status{font-size:12px;margin-top:12px;line-height:1.6;color:#24734e;overflow-wrap:anywhere}
-button{cursor:pointer}
+body{
+font-family:Arial,sans-serif;
+background:#f3f7f4;
+color:#173b30;
+min-height:100vh;
+}
+header{
+background:#103d32;
+color:white;
+padding:22px 7%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+.logo{font-size:28px;font-weight:900;letter-spacing:2px}
+.logo span{color:#a6d6a8}
+header small{font-size:11px;letter-spacing:2px}
+.hero{text-align:center;padding:65px 20px 35px}
+.hero h1{font-size:38px;margin-bottom:12px}
+.hero p{color:#63776d;line-height:1.6}
+.cards{
+max-width:1000px;
+margin:25px auto 65px;
+padding:0 20px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+gap:20px;
+}
+.card{
+background:white;
+padding:30px 22px;
+border-radius:18px;
+text-align:center;
+box-shadow:0 8px 25px #103d3210;
+border:1px solid #e4eee7;
+}
+.symbol{font-size:42px;margin-bottom:15px}
+.card h2{font-size:21px;margin-bottom:10px}
+.card p{font-size:14px;color:#718078;line-height:1.5;min-height:42px}
+.card a{
+display:block;
+margin-top:22px;
+background:#103d32;
+color:white;
+padding:14px;
+border-radius:9px;
+text-decoration:none;
+font-weight:bold;
+}
+.card a:hover{background:#1b5a45}
+footer{
+text-align:center;
+padding:25px;
+background:#e8f0e9;
+color:#607267;
+font-size:13px;
+}
+footer strong{color:#103d32}
 </style>
 </head>
 
 <body>
 
 <header>
- <div class="headerline">
-  <div>
-   <div class="brand">YEMBER</div>
-   <div class="tag">EVERY ROAD. ONE KASHMIR.</div>
-  </div>
-  <div class="city">✦ MUZAFFARABAD</div>
- </div>
- <h1>Your journey.<br>Your price.</h1>
+<div>
+<div class="logo">YEMBER<span>.</span></div>
+<small>KASHMIR RIDES</small>
+</div>
+<div>🇵🇰</div>
 </header>
 
-<main>
+<section class="hero">
+<h1>Your Journey Starts Here.</h1>
+<p>Smarter rides. Better journeys.<br>
+Connecting Kashmir, one ride at a time.</p>
+</section>
 
- <section class="card">
-  <h2>📍 Select your locations</h2>
+<main class="cards">
 
-  <div class="field">
-   <span class="dot"></span>
-   <input id="pickup" placeholder="Pickup location">
-  </div>
+<div class="card">
+<div class="symbol">🚘</div>
+<h2>Passenger</h2>
+<p>Book your ride and travel around your city.</p>
+<a href="passenger.html">Book a Ride</a>
+</div>
 
-  <div class="field">
-   <span class="dot orange"></span>
-   <input id="destination" placeholder="Where are you going?">
-  </div>
+<div class="card">
+<div class="symbol">🏍️</div>
+<h2>Driver</h2>
+<p>Access your dashboard and accept ride requests.</p>
+<a href="driver.html">Driver Login</a>
+</div>
 
-  <button class="locbtn" id="locationButton">
-   ◎ Use my current location
-  </button>
-
-  <div style="margin-top:14px" id="map"></div>
-  <p class="mapnote">Tap the map once for pickup, then again for destination.</p>
- </section>
-
- <section class="card">
-  <h2>🚘 Choose your ride</h2>
-
-  <div class="vehicles">
-   <button class="vehicle selected" data-vehicle="Bike">
-    <span class="emoji">🏍️</span><b>Bike</b>
-    <small>Affordable</small>
-   </button>
-
-   <button class="vehicle" data-vehicle="Rickshaw">
-    <span class="emoji">🛺</span><b>Rickshaw</b>
-    <small>Local travel</small>
-   </button>
-
-   <button class="vehicle" data-vehicle="Car">
-    <span class="emoji">🚗</span><b>Car</b>
-    <small>Comfort</small>
-   </button>
-  </div>
- </section>
-
- <section class="card">
-  <h2>💰 Offer your fare</h2>
-
-  <div class="farebox">
-   <span>Rs.</span>
-   <input id="fare" type="number" min="1" value="300">
-  </div>
-
-  <p class="mapnote">Offer your fare to a driver. Live driver matching is not yet available.</p>
-
-  <button class="primary" id="bookButton">
-   Find my YEMBER ride →
-  </button>
-
-  <div id="status" role="status" aria-live="polite">
-   Connecting to YEMBER...
-  </div>
- </section>
-
- <div class="notice">
-  <b>YEMBER · Made for Kashmir</b><br>
-  Connecting journeys across Azad Kashmir. Safe, local and affordable travel.
- </div>
+<div class="card">
+<div class="symbol">🛡️</div>
+<h2>Administrator</h2>
+<p>Manage driver applications and platform operations.</p>
+<a href="admin.html">Admin Login</a>
+</div>
 
 </main>
 
-<footer>YEMBER © 2026 · Muzaffarabad, AJK</footer>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-<script type="module">
-
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
-import {
- getAuth,
- signInAnonymously
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-import {
- getFirestore,
- collection,
- addDoc,
- serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-const firebaseConfig = {
- apiKey: "AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
- authDomain: "yember-f44d6.firebaseapp.com",
- projectId: "yember-f44d6",
- storageBucket: "yember-f44d6.firebasestorage.app",
- messagingSenderId: "576593620410",
- appId: "1:576593620410:web:ebc0f4a14c2b490e534183"
-};
-
-const status = document.getElementById("status");
-const bookButton = document.getElementById("bookButton");
-
-let auth;
-let db;
-let ride = "Bike";
-let step = 0;
-let pickMarker = null;
-let destMarker = null;
-
-function showStatus(message, color = "#24734e") {
- status.textContent = message;
- status.style.color = color;
-}
-
-try {
- const app = initializeApp(firebaseConfig);
- auth = getAuth(app);
- db = getFirestore(app);
- showStatus("YEMBER connected. Ready to book.");
-} catch (error) {
- console.error(error);
- showStatus("Firebase setup error: " + error.message, "#c0392b");
-}
-
-// MAP
-
-const map = L.map("map").setView([34.3700, 73.4710], 14);
-
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
- maxZoom: 19,
- attribution: "© OpenStreetMap contributors"
-}).addTo(map);
-
-// MAP PICKUP AND DESTINATION
-
-map.on("click", function(e) {
-
- const lat = e.latlng.lat.toFixed(5);
- const lng = e.latlng.lng.toFixed(5);
-
- if (step === 0) {
-
-  if (pickMarker) map.removeLayer(pickMarker);
-
-  pickMarker = L.marker(e.latlng)
-   .addTo(map)
-   .bindPopup("Pickup")
-   .openPopup();
-
-  document.getElementById("pickup").value =
-   "Selected location: " + lat + ", " + lng;
-
-  step = 1;
-
- } else {
-
-  if (destMarker) map.removeLayer(destMarker);
-
-  destMarker = L.marker(e.latlng)
-   .addTo(map)
-   .bindPopup("Destination")
-   .openPopup();
-
-  document.getElementById("destination").value =
-   "Selected location: " + lat + ", " + lng;
-
-  step = 0;
- }
-
-});
-
-// VEHICLE SELECTION
-
-document.querySelectorAll(".vehicle").forEach(button => {
- button.addEventListener("click", () => {
-
-  document.querySelectorAll(".vehicle").forEach(b =>
-   b.classList.remove("selected")
-  );
-
-  button.classList.add("selected");
-  ride = button.dataset.vehicle;
-
- });
-});
-
-// CURRENT LOCATION
-
-document.getElementById("locationButton").addEventListener("click", () => {
-
- if (!navigator.geolocation) {
-  showStatus("Location is not supported by this browser.", "#c0392b");
-  return;
- }
-
- showStatus("Getting your current location...");
-
- navigator.geolocation.getCurrentPosition(pos => {
-
-  const p = [pos.coords.latitude, pos.coords.longitude];
-
-  map.setView(p, 16);
-
-  if (pickMarker) map.removeLayer(pickMarker);
-
-  pickMarker = L.marker(p)
-   .addTo(map)
-   .bindPopup("Your current location")
-   .openPopup();
-
-  document.getElementById("pickup").value =
-   "My current location: " + p[0].toFixed(5) + ", " + p[1].toFixed(5);
-
-  step = 1;
-
-  showStatus("Pickup location selected.");
-
- }, error => {
-  showStatus("Location unavailable. Allow Chrome location permission and try again.", "#c0392b");
- });
-
-});
-
-// FIREBASE BOOKING
-
-bookButton.addEventListener("click", async () => {
-
- const pickup = document.getElementById("pickup").value.trim();
- const destination = document.getElementById("destination").value.trim();
- const fare = Number(document.getElementById("fare").value);
-
- if (!pickup || !destination) {
-  showStatus("Please enter both pickup and destination.", "#c0392b");
-  return;
- }
-
- if (!Number.isFinite(fare) || fare <= 0) {
-  showStatus("Please enter a valid fare.", "#c0392b");
-  return;
- }
-
- if (!auth || !db) {
-  showStatus("Firebase is not initialized. Check your internet connection and reload.", "#c0392b");
-  return;
- }
-
- bookButton.disabled = true;
- showStatus("Connecting and saving your ride request...");
-
- try {
-
-  if (!auth.currentUser) {
-   await signInAnonymously(auth);
-  }
-
-  const rideData = {
-   ownerUid: auth.currentUser.uid,
-   pickup: pickup,
-   destination: destination,
-   vehicle: ride,
-   fare: fare,
-   status: "requested",
-   createdAt: serverTimestamp()
-  };
-
-  const rideRef = await addDoc(
-   collection(db, "rideRequests"),
-   rideData
-  );
-
-  showStatus(
-   "SUCCESS! Ride request saved to YEMBER. Request ID: " + rideRef.id
-  );
-
- } catch (error) {
-
-  console.error("YEMBER booking error:", error);
-
-  showStatus(
-   "BOOKING ERROR: " + error.code + " — " + error.message,
-   "#c0392b"
-  );
-
- } finally {
-  bookButton.disabled = false;
- }
-
-});
-
-</script>
+<footer>
+<strong>YEMBER — Kashmir Rides</strong>
+<p>Built with a vision for Kashmir.</p>
+</footer>
 
 </body>
 </html>
