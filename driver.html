@@ -1,78 +1,129 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#103d32">
 <title>YEMBER | Driver Dashboard</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f1f5f1;color:#18352c}
-header{background:#103d32;color:white;padding:22px}
-header h1{font-size:25px}
-header p{margin-top:5px;color:#c9ddd3}
-main{max-width:800px;margin:25px auto;padding:15px}
-.panel{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 14px #00000010}
-h2{font-size:20px;margin-bottom:15px}
-h3{margin-bottom:12px}
-label{display:block;font-weight:bold;font-size:14px;margin:12px 0 6px}
-input{width:100%;padding:13px;border:1px solid #ccd8d0;border-radius:8px;font-size:16px}
-button{border:0;border-radius:8px;padding:12px 16px;background:#176b4d;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin:7px 5px 5px 0}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f3f6f4;
+  color:#18352d;
+}
+header{
+  background:#103d32;
+  color:white;
+  padding:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+header h1{margin:0;font-size:25px;letter-spacing:2px}
+header span{font-size:13px;color:#c9ded5}
+main{max-width:900px;margin:25px auto;padding:0 15px}
+.card{
+  background:white;
+  padding:22px;
+  border-radius:14px;
+  margin-bottom:18px;
+  box-shadow:0 4px 18px rgba(0,0,0,.06);
+}
+h2{margin-top:0}
+input{
+  width:100%;
+  padding:13px;
+  margin:8px 0 14px;
+  border:1px solid #ccd8d2;
+  border-radius:8px;
+  font-size:15px;
+}
+button{
+  border:0;
+  border-radius:8px;
+  padding:12px 17px;
+  background:#103d32;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  margin:5px 4px 5px 0;
+}
 button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#52665d}
-.complete{background:#176b4d}
-.stop{background:#a94442}
-.ride{border:1px solid #dce6df;border-radius:10px;padding:16px;margin:12px 0}
-.ride p{margin:8px 0;color:#52665d;overflow-wrap:anywhere}
-.fare{font-size:20px;font-weight:bold;color:#176b4d}
-#message,#activeMessage{padding:12px;margin-top:12px;background:#edf4ef;border-radius:8px;white-space:pre-wrap}
+.secondary{background:#64766e}
+.danger{background:#a83232}
+.success{background:#18734d}
+.ride{
+  border:1px solid #dce5df;
+  border-radius:10px;
+  padding:16px;
+  margin:12px 0;
+}
+.ride p{margin:8px 0;line-height:1.5}
+.status{font-weight:bold;color:#18734d}
+.message{margin-top:12px;font-size:14px;line-height:1.5}
 .hidden{display:none}
-.section-title{margin-top:22px;border-bottom:1px solid #dce6df;padding-bottom:10px}
-.gps-status{font-size:13px;color:#176b4d;background:#edf4ef;padding:10px;border-radius:8px;margin-top:10px}
+.small{font-size:13px;color:#64766e}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>YEMBER DRIVER</h1>
-<p>Your Kashmir ride partner</p>
+  <div>
+    <h1>YEMBER</h1>
+    <span>DRIVER DASHBOARD</span>
+  </div>
+  <span>Move with YEMBER</span>
 </header>
 
 <main>
 
-<section class="panel" id="loginPanel">
-<h2>Driver Login</h2>
+  <section class="card" id="loginPanel">
+    <h2>Driver Login</h2>
+    <p class="small">Login using your approved driver account.</p>
 
-<form id="loginForm">
-<label>Registered Email</label>
-<input id="email" type="email" required placeholder="Your registration email">
+    <form id="loginForm">
+      <label>Email address</label>
+      <input type="email" id="email" required placeholder="Enter your email">
 
-<label>Password</label>
-<input id="password" type="password" required placeholder="Your password">
+      <label>Password</label>
+      <input type="password" id="password" required placeholder="Enter your password">
 
-<button id="loginBtn" type="submit">Login</button>
-</form>
+      <button type="submit" id="loginBtn">Login</button>
+    </form>
 
-<div id="loginMessage"></div>
-</section>
+    <div class="message" id="loginMessage"></div>
+  </section>
 
-<section class="panel hidden" id="driverPanel">
-<h2>Welcome, <span id="driverName"></span></h2>
-<p id="driverStatus">Account status: APPROVED</p>
+  <section class="hidden" id="driverPanel">
 
-<button id="loadBtn">Refresh Rides</button>
-<button id="logoutBtn" class="secondary">Logout</button>
+    <div class="card">
+      <h2>Welcome, <span id="driverName">Driver</span></h2>
+      <p class="status" id="driverStatus">Approved Driver</p>
+      <button class="secondary" id="loadBtn">Refresh Rides</button>
+      <button class="danger" id="logoutBtn">Logout</button>
+      <div class="message" id="message"></div>
+    </div>
 
-<h3 class="section-title">Available Rides</h3>
-<div id="message">Loading rides...</div>
-<div id="rides"></div>
+    <div class="card">
+      <h2>Available Rides</h2>
+      <p class="small">Ride requests waiting for a driver.</p>
+      <div id="rides">Loading rides...</div>
+    </div>
 
-<h3 class="section-title">My Accepted Rides</h3>
-<div id="activeMessage">Loading your accepted rides...</div>
-<div id="activeRides"></div>
-</section>
+    <div class="card">
+      <h2>My Accepted Rides</h2>
+      <div id="activeMessage" class="small"></div>
+      <div id="activeRides">No accepted rides currently.</div>
+    </div>
+
+  </section>
 
 </main>
 
@@ -82,495 +133,474 @@ import { initializeApp } from
 "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
-getAuth,
-signInWithEmailAndPassword,
-signOut
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
-getFirestore,
-doc,
-getDoc,
-collection,
-getDocs,
-query,
-where,
-updateDoc,
-serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  getFirestore,
+  doc,
+  getDoc,
+  collection,
+  query,
+  where,
+  getDocs,
+  updateDoc,
+  serverTimestamp
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
 
 const firebaseConfig = {
-apiKey: "AIzaSySyAyS8R7gHSv14AsCGUAyfqj9il-nm7RH4",
-authDomain: "yember-f44d6.firebaseapp.com",
-projectId: "yember-f44d6",
-storageBucket: "yember-f44d6.firebasestorage.app",
-messagingSenderId: "576593620410",
-appId: "1:576593620410:web:ebc0f4a14c2b490e534183"
+  apiKey: "AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
+  authDomain: "yember-f44d6.firebaseapp.com",
+  projectId: "yember-f44d6",
+  storageBucket: "yember-f44d6.firebasestorage.app",
+  messagingSenderId: "576593620410",
+  appId: "1:576593620410:web:ebc0f4a14c2b490e534183"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const loginPanel = document.getElementById("loginPanel");
-const driverPanel = document.getElementById("driverPanel");
-const loginMessage = document.getElementById("loginMessage");
-const message = document.getElementById("message");
-const ridesBox = document.getElementById("rides");
-const activeMessage = document.getElementById("activeMessage");
-const activeRidesBox = document.getElementById("activeRides");
-
+let currentUser = null;
 let currentDriver = null;
 let locationWatchId = null;
 let trackingRideId = null;
 let lastLocationWrite = 0;
 let locationWriteInProgress = false;
 
+
+const loginPanel = document.getElementById("loginPanel");
+const driverPanel = document.getElementById("driverPanel");
+const loginForm = document.getElementById("loginForm");
+const loginBtn = document.getElementById("loginBtn");
+const loginMessage = document.getElementById("loginMessage");
+const message = document.getElementById("message");
+const ridesBox = document.getElementById("rides");
+const activeRidesBox = document.getElementById("activeRides");
+
+
+function showMessage(text){
+  message.textContent = text;
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+
 // DRIVER LOGIN
 
-document.getElementById("loginForm").addEventListener("submit", async (e) => {
+loginForm.addEventListener("submit", async function(event){
+  event.preventDefault();
 
-e.preventDefault();
+  loginBtn.disabled = true;
+  loginMessage.textContent = "Checking your account...";
 
-const email = document.getElementById("email").value.trim();
-const password = document.getElementById("password").value;
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
-document.getElementById("loginBtn").disabled = true;
-loginMessage.textContent = "Signing in...";
+  try{
+    const result = await signInWithEmailAndPassword(auth,email,password);
+    const user = result.user;
 
-try {
+    const driverRef = doc(db,"drivers",user.uid);
+    const driverSnap = await getDoc(driverRef);
 
-const result = await signInWithEmailAndPassword(auth,email,password);
-const user = result.user;
+    if(!driverSnap.exists()){
+      await signOut(auth);
+      throw new Error("Driver application not found.");
+    }
 
-const driverRef = doc(db,"drivers",user.uid);
-const driverSnap = await getDoc(driverRef);
+    const driverData = driverSnap.data();
 
-if (!driverSnap.exists()) {
-await signOut(auth);
-throw new Error("No driver application found for this account.");
-}
+    if(driverData.status !== "approved"){
+      await signOut(auth);
+      throw new Error("Your driver account is not approved yet.");
+    }
 
-const data = driverSnap.data();
+    currentUser = user;
+    currentDriver = driverData;
 
-if (data.status !== "approved") {
-await signOut(auth);
-throw new Error("Your application status is " + data.status + ". Please wait for YEMBER admin approval.");
-}
+    document.getElementById("driverName").textContent =
+      driverData.name || "Driver";
 
-currentDriver = {
-uid:user.uid,
-name:data.name
-};
+    loginPanel.classList.add("hidden");
+    driverPanel.classList.remove("hidden");
 
-loginPanel.classList.add("hidden");
-driverPanel.classList.remove("hidden");
+    loginMessage.textContent = "";
+    showMessage("Login successful. Welcome to YEMBER!");
 
-document.getElementById("driverName").textContent = data.name;
-document.getElementById("driverStatus").textContent = "Account status: APPROVED";
+    await loadRides();
 
-await loadRides();
+  }catch(error){
+    loginMessage.textContent = error.message;
+  }
 
-} catch(error) {
-
-loginMessage.textContent = "Login error: " + error.message;
-
-} finally {
-
-document.getElementById("loginBtn").disabled = false;
-
-}
-
+  loginBtn.disabled = false;
 });
 
-// RIDE DETAILS
 
-function addRideDetails(card, ride) {
+// LOAD AVAILABLE AND ACCEPTED RIDES
 
-const heading = document.createElement("h3");
-heading.textContent = ride.vehicle || "Ride request";
+async function loadRides(){
 
-const pickup = document.createElement("p");
-pickup.textContent = "Pickup: " + (ride.pickup || "Not provided");
+  if(!currentUser) return;
 
-const destination = document.createElement("p");
-destination.textContent = "Destination: " + (ride.destination || "Not provided");
+  ridesBox.textContent = "Loading available rides...";
+  activeRidesBox.textContent = "Loading your rides...";
 
-const fare = document.createElement("p");
-fare.className = "fare";
-fare.textContent = "Passenger offer: Rs. " + ride.fare;
+  try{
 
-card.append(heading,pickup,destination,fare);
+    const availableQuery = query(
+      collection(db,"rideRequests"),
+      where("status","==","requested")
+    );
 
+    const availableSnapshot = await getDocs(availableQuery);
+
+    if(availableSnapshot.empty){
+      ridesBox.innerHTML =
+        "<p>No available rides right now. Check again later.</p>";
+    }else{
+
+      ridesBox.innerHTML = "";
+
+      availableSnapshot.forEach(rideDoc => {
+
+        const ride = rideDoc.data();
+
+        const card = document.createElement("div");
+        card.className = "ride";
+
+        card.innerHTML = `
+          <p><strong>Pickup:</strong> ${escapeHTML(ride.pickup)}</p>
+          <p><strong>Destination:</strong> ${escapeHTML(ride.destination)}</p>
+          <p><strong>Vehicle:</strong> ${escapeHTML(ride.vehicle)}</p>
+          <p><strong>Passenger Offer:</strong> Rs. ${escapeHTML(ride.fare)}</p>
+          <button class="success" data-accept="${escapeHTML(rideDoc.id)}">
+            Accept Ride
+          </button>
+        `;
+
+        ridesBox.appendChild(card);
+      });
+    }
+
+
+    const activeQuery = query(
+      collection(db,"rideRequests"),
+      where("driverUid","==",currentUser.uid)
+    );
+
+    const activeSnapshot = await getDocs(activeQuery);
+
+    const acceptedRides = [];
+
+    activeSnapshot.forEach(rideDoc => {
+      const ride = rideDoc.data();
+
+      if(ride.status === "accepted"){
+        acceptedRides.push({id:rideDoc.id,data:ride});
+      }
+    });
+
+    if(acceptedRides.length === 0){
+      activeRidesBox.innerHTML =
+        "<p>You have no accepted rides currently.</p>";
+    }else{
+
+      activeRidesBox.innerHTML = "";
+
+      acceptedRides.forEach(item => {
+
+        const ride = item.data;
+
+        const card = document.createElement("div");
+        card.className = "ride";
+
+        card.innerHTML = `
+          <p><strong>Pickup:</strong> ${escapeHTML(ride.pickup)}</p>
+          <p><strong>Destination:</strong> ${escapeHTML(ride.destination)}</p>
+          <p><strong>Vehicle:</strong> ${escapeHTML(ride.vehicle)}</p>
+          <p><strong>Fare:</strong> Rs. ${escapeHTML(ride.fare)}</p>
+          <p class="status">Ride accepted</p>
+
+          <div id="locationControls-${escapeHTML(item.id)}">
+            <button class="success" data-start="${escapeHTML(item.id)}">
+              Start Live Location
+            </button>
+
+            <button class="secondary" data-stop="${escapeHTML(item.id)}">
+              Stop Sharing Location
+            </button>
+
+            <button class="danger" data-complete="${escapeHTML(item.id)}">
+              Complete Ride
+            </button>
+          </div>
+
+          <p class="small" id="locationStatus-${escapeHTML(item.id)}">
+            Live location is not active.
+          </p>
+        `;
+
+        activeRidesBox.appendChild(card);
+      });
+    }
+
+  }catch(error){
+    ridesBox.textContent = "Error loading rides: " + error.message;
+    activeRidesBox.textContent = "Could not load your rides.";
+  }
 }
 
-// LIVE LOCATION FUNCTIONS
 
-function stopLiveLocation() {
+// ACCEPT A RIDE
 
-if (locationWatchId !== null) {
-navigator.geolocation.clearWatch(locationWatchId);
+async function acceptRide(rideId){
+
+  if(!currentUser || !currentDriver) return;
+
+  try{
+
+    const rideRef = doc(db,"rideRequests",rideId);
+    const rideSnap = await getDoc(rideRef);
+
+    if(!rideSnap.exists()){
+      alert("This ride no longer exists.");
+      return;
+    }
+
+    if(rideSnap.data().status !== "requested"){
+      alert("This ride has already been accepted.");
+      await loadRides();
+      return;
+    }
+
+    await updateDoc(rideRef,{
+      status:"accepted",
+      driverUid:currentUser.uid,
+      driverName:currentDriver.name,
+      acceptedAt:serverTimestamp()
+    });
+
+    showMessage("Ride accepted successfully!");
+
+    await loadRides();
+
+  }catch(error){
+    alert("Could not accept ride: " + error.message);
+  }
 }
 
-locationWatchId = null;
-trackingRideId = null;
-lastLocationWrite = 0;
-locationWriteInProgress = false;
 
+// START LIVE GPS LOCATION
+
+function startLiveLocation(rideId){
+
+  if(!navigator.geolocation){
+    alert("GPS location is not supported by this browser.");
+    return;
+  }
+
+  if(locationWatchId !== null){
+    alert("Live location is already running.");
+    return;
+  }
+
+  trackingRideId = rideId;
+  lastLocationWrite = 0;
+
+  const statusElement =
+    document.getElementById("locationStatus-" + rideId);
+
+  if(statusElement){
+    statusElement.textContent = "Getting your location...";
+  }
+
+  locationWatchId = navigator.geolocation.watchPosition(
+    async function(position){
+
+      if(trackingRideId !== rideId) return;
+
+      const now = Date.now();
+
+      if(now - lastLocationWrite < 7000) return;
+      if(locationWriteInProgress) return;
+
+      locationWriteInProgress = true;
+      lastLocationWrite = now;
+
+      try{
+
+        await updateDoc(doc(db,"rideRequests",rideId),{
+          driverLat:position.coords.latitude,
+          driverLng:position.coords.longitude,
+          locationUpdatedAt:serverTimestamp()
+        });
+
+        if(statusElement){
+          statusElement.textContent =
+            "Live location is ON. Your passenger can see your position.";
+        }
+
+      }catch(error){
+
+        if(statusElement){
+          statusElement.textContent =
+            "Location update failed: " + error.message;
+        }
+
+        stopLiveLocation();
+
+      }finally{
+        locationWriteInProgress = false;
+      }
+
+    },
+
+    function(error){
+
+      let errorText = "Unable to get your location.";
+
+      if(error.code === 1){
+        errorText = "Location permission denied. Allow location access.";
+      }else if(error.code === 2){
+        errorText = "Your current location is unavailable.";
+      }else if(error.code === 3){
+        errorText = "Location request timed out.";
+      }
+
+      if(statusElement){
+        statusElement.textContent = errorText;
+      }
+
+      stopLiveLocation();
+    },
+
+    {
+      enableHighAccuracy:true,
+      maximumAge:5000,
+      timeout:15000
+    }
+  );
 }
 
-function startLiveLocation(rideId,statusElement,button) {
 
-if (!navigator.geolocation) {
+// STOP LIVE GPS LOCATION
 
-statusElement.textContent =
-"Your browser does not support GPS location.";
+function stopLiveLocation(){
 
-return;
+  if(locationWatchId !== null){
+    navigator.geolocation.clearWatch(locationWatchId);
+  }
 
+  locationWatchId = null;
+  trackingRideId = null;
+  locationWriteInProgress = false;
 }
 
-if (locationWatchId !== null) {
-stopLiveLocation();
+
+// COMPLETE RIDE
+
+async function completeRide(rideId){
+
+  if(!confirm("Are you sure you want to complete this ride?")){
+    return;
+  }
+
+  try{
+
+    if(trackingRideId === rideId){
+      stopLiveLocation();
+    }
+
+    await updateDoc(doc(db,"rideRequests",rideId),{
+      status:"completed",
+      completedAt:serverTimestamp()
+    });
+
+    showMessage("Ride completed successfully!");
+
+    await loadRides();
+
+  }catch(error){
+    alert("Could not complete ride: " + error.message);
+  }
 }
 
-trackingRideId = rideId;
-lastLocationWrite = 0;
-locationWriteInProgress = false;
 
-button.disabled = true;
-button.textContent = "Starting GPS...";
+// BUTTON ACTIONS
 
-statusElement.textContent = "Requesting location permission...";
+document.addEventListener("click",function(event){
 
-locationWatchId = navigator.geolocation.watchPosition(
+  const acceptId = event.target.dataset.accept;
+  const startId = event.target.dataset.start;
+  const stopId = event.target.dataset.stop;
+  const completeId = event.target.dataset.complete;
 
-async position => {
+  if(acceptId){
+    acceptRide(acceptId);
+  }
 
-if (trackingRideId !== rideId) return;
+  if(startId){
+    startLiveLocation(startId);
+  }
 
-const now = Date.now();
+  if(stopId){
+    stopLiveLocation();
 
-if (now - lastLocationWrite < 7000) return;
-if (locationWriteInProgress) return;
+    const statusElement =
+      document.getElementById("locationStatus-" + stopId);
 
-locationWriteInProgress = true;
-lastLocationWrite = now;
+    if(statusElement){
+      statusElement.textContent = "Live location sharing stopped.";
+    }
+  }
 
-try {
-
-await updateDoc(doc(db,"rideRequests",rideId),{
-
-driverLat:position.coords.latitude,
-driverLng:position.coords.longitude,
-locationUpdatedAt:serverTimestamp()
-
+  if(completeId){
+    completeRide(completeId);
+  }
 });
 
-if (trackingRideId !== rideId) return;
 
-statusElement.textContent =
-"Live location is ON. Your passenger can see your position.";
+// REFRESH RIDES
 
-button.textContent = "Live Location ON";
+document.getElementById("loadBtn").addEventListener("click",loadRides);
 
-} catch(error) {
-
-console.error("GPS update error:",error);
-
-statusElement.textContent =
-"Location update failed: " + error.message;
-
-stopLiveLocation();
-
-button.disabled = false;
-button.textContent = "Start Live Location";
-
-} finally {
-
-locationWriteInProgress = false;
-
-}
-
-},
-
-error => {
-
-console.error("GPS error:",error);
-
-statusElement.textContent =
-"GPS error: " + error.message +
-". Check your browser location permission.";
-
-stopLiveLocation();
-
-button.disabled = false;
-button.textContent = "Start Live Location";
-
-},
-
-{
-enableHighAccuracy:true,
-maximumAge:5000,
-timeout:15000
-}
-
-);
-
-}
-
-function createLocationControls(card,rideId) {
-
-const statusElement = document.createElement("div");
-statusElement.className = "gps-status";
-statusElement.textContent = "Live location is currently OFF.";
-
-const startButton = document.createElement("button");
-startButton.textContent = "Start Live Location";
-
-const stopButton = document.createElement("button");
-stopButton.textContent = "Stop Sharing Location";
-stopButton.className = "stop";
-
-startButton.onclick = () => {
-
-startLiveLocation(rideId,statusElement,startButton);
-
-};
-
-stopButton.onclick = () => {
-
-if (trackingRideId === rideId) {
-
-stopLiveLocation();
-
-statusElement.textContent = "Live location sharing stopped.";
-
-startButton.disabled = false;
-startButton.textContent = "Start Live Location";
-
-}
-
-};
-
-card.append(startButton,stopButton,statusElement);
-
-}
-
-// LOAD RIDES
-
-async function loadRides() {
-
-if (!currentDriver || !auth.currentUser) return;
-
-ridesBox.replaceChildren();
-activeRidesBox.replaceChildren();
-
-message.textContent = "Loading available rides...";
-activeMessage.textContent = "Loading your accepted rides...";
-
-try {
-
-const availableQuery = query(
-collection(db,"rideRequests"),
-where("status","==","requested")
-);
-
-const acceptedQuery = query(
-collection(db,"rideRequests"),
-where("driverUid","==",currentDriver.uid)
-);
-
-const [availableSnapshot,acceptedSnapshot] = await Promise.all([
-
-getDocs(availableQuery),
-getDocs(acceptedQuery)
-
-]);
-
-if (availableSnapshot.empty) {
-
-message.textContent = "No available rides right now. Check again later.";
-
-} else {
-
-message.textContent =
-availableSnapshot.size + " available ride(s).";
-
-availableSnapshot.forEach(rideDoc => {
-
-const ride = rideDoc.data();
-
-const card = document.createElement("div");
-card.className = "ride";
-
-addRideDetails(card,ride);
-
-const accept = document.createElement("button");
-accept.textContent = "Accept Ride";
-
-accept.onclick = async () => {
-
-accept.disabled = true;
-accept.textContent = "Accepting...";
-
-try {
-
-await updateDoc(doc(db,"rideRequests",rideDoc.id),{
-
-status:"accepted",
-driverUid:currentDriver.uid,
-driverName:currentDriver.name,
-acceptedAt:serverTimestamp()
-
-});
-
-message.textContent = "Ride accepted successfully!";
-
-await loadRides();
-
-} catch(error) {
-
-message.textContent =
-"Could not accept ride: " + error.message;
-
-accept.disabled = false;
-accept.textContent = "Accept Ride";
-
-}
-
-};
-
-card.append(accept);
-ridesBox.append(card);
-
-});
-
-}
-
-// ACTIVE RIDES
-
-const activeList = acceptedSnapshot.docs.filter(
-rideDoc => rideDoc.data().status === "accepted"
-);
-
-if (activeList.length === 0) {
-
-activeMessage.textContent =
-"You have no accepted rides currently.";
-
-if (trackingRideId) stopLiveLocation();
-
-} else {
-
-activeMessage.textContent =
-activeList.length + " active ride(s).";
-
-activeList.forEach(rideDoc => {
-
-const ride = rideDoc.data();
-
-const card = document.createElement("div");
-card.className = "ride";
-
-addRideDetails(card,ride);
-
-const rideStatus = document.createElement("p");
-rideStatus.textContent = "Status: ACCEPTED";
-
-card.append(rideStatus);
-
-createLocationControls(card,rideDoc.id);
-
-const complete = document.createElement("button");
-complete.className = "complete";
-complete.textContent = "Complete Ride";
-
-complete.onclick = async () => {
-
-const confirmed = confirm(
-"Are you sure this ride has been completed?"
-);
-
-if (!confirmed) return;
-
-complete.disabled = true;
-complete.textContent = "Completing...";
-
-try {
-
-if (trackingRideId === rideDoc.id) {
-stopLiveLocation();
-}
-
-await updateDoc(doc(db,"rideRequests",rideDoc.id),{
-
-status:"completed",
-completedAt:serverTimestamp()
-
-});
-
-activeMessage.textContent =
-"Ride completed successfully!";
-
-await loadRides();
-
-} catch(error) {
-
-activeMessage.textContent =
-"Could not complete ride: " + error.message;
-
-complete.disabled = false;
-complete.textContent = "Complete Ride";
-
-}
-
-};
-
-card.append(complete);
-activeRidesBox.append(card);
-
-});
-
-}
-
-} catch(error) {
-
-message.textContent =
-"Could not load rides: " + error.message;
-
-activeMessage.textContent =
-"Could not load accepted rides: " + error.message;
-
-}
-
-}
-
-// REFRESH
-
-document.getElementById("loadBtn").onclick = loadRides;
 
 // LOGOUT
 
-document.getElementById("logoutBtn").onclick = async () => {
+document.getElementById("logoutBtn").addEventListener("click",async function(){
 
-stopLiveLocation();
+  stopLiveLocation();
 
-await signOut(auth);
+  try{
+    await signOut(auth);
+    currentUser = null;
+    currentDriver = null;
 
-currentDriver = null;
+    driverPanel.classList.add("hidden");
+    loginPanel.classList.remove("hidden");
 
-ridesBox.replaceChildren();
-activeRidesBox.replaceChildren();
+    loginForm.reset();
+    showMessage("");
 
-driverPanel.classList.add("hidden");
-loginPanel.classList.remove("hidden");
-
-document.getElementById("password").value = "";
-
-loginMessage.textContent = "You have logged out.";
-
-};
+  }catch(error){
+    alert("Logout error: " + error.message);
+  }
+});
 
 </script>
 
