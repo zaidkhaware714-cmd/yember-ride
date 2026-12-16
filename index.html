@@ -4,116 +4,406 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#103d32">
+<meta name="theme-color" content="#092c24">
 <title>YEMBER | Kashmir Rides</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-font-family:Arial,sans-serif;
-background:#f3f7f4;
-color:#173b30;
-min-height:100vh;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
-header{
-background:#103d32;
-color:white;
-padding:22px 7%;
-display:flex;
-justify-content:space-between;
-align-items:center;
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #092c24;
+    color: white;
 }
-.logo{font-size:28px;font-weight:900;letter-spacing:2px}
-.logo span{color:#a6d6a8}
-header small{font-size:11px;letter-spacing:2px}
-.hero{text-align:center;padding:65px 20px 35px}
-.hero h1{font-size:38px;margin-bottom:12px}
-.hero p{color:#63776d;line-height:1.6}
-.cards{
-max-width:1000px;
-margin:25px auto 65px;
-padding:0 20px;
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-gap:20px;
+
+/* HEADER */
+header {
+    min-height: 82px;
+    padding: 18px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #092c24;
 }
-.card{
-background:white;
-padding:30px 22px;
-border-radius:18px;
-text-align:center;
-box-shadow:0 8px 25px #103d3210;
-border:1px solid #e4eee7;
+
+.logo {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 3px;
 }
-.symbol{font-size:42px;margin-bottom:15px}
-.card h2{font-size:21px;margin-bottom:10px}
-.card p{font-size:14px;color:#718078;line-height:1.5;min-height:42px}
-.card a{
-display:block;
-margin-top:22px;
-background:#103d32;
-color:white;
-padding:14px;
-border-radius:9px;
-text-decoration:none;
-font-weight:bold;
+
+.logo span {
+    color: #8dd7a8;
 }
-.card a:hover{background:#1b5a45}
-footer{
-text-align:center;
-padding:25px;
-background:#e8f0e9;
-color:#607267;
-font-size:13px;
+
+.logo small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: #b6cfc1;
+    margin-top: 4px;
 }
-footer strong{color:#103d32}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: .3s;
+}
+
+nav a:hover {
+    color: #8dd7a8;
+}
+
+/* HERO */
+.hero {
+    min-height: 690px;
+    display: flex;
+    align-items: center;
+    padding: 80px 8%;
+    background:
+      linear-gradient(90deg,
+        rgba(4,25,20,.94) 0%,
+        rgba(4,25,20,.70) 48%,
+        rgba(4,25,20,.12) 100%),
+      url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2200&q=90");
+    background-size: cover;
+    background-position: center;
+}
+
+.hero-content {
+    max-width: 690px;
+}
+
+.location {
+    color: #a6e4bb;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: clamp(48px, 7vw, 88px);
+    line-height: 1.04;
+    font-weight: 900;
+    margin-bottom: 25px;
+}
+
+.hero h1 span {
+    color: #91dca9;
+}
+
+.hero p {
+    max-width: 550px;
+    color: #e0e9e3;
+    font-size: 18px;
+    line-height: 1.8;
+    margin-bottom: 35px;
+}
+
+.buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 16px 27px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    transition: .3s;
+}
+
+.btn-primary {
+    background: #8dd7a8;
+    color: #092c24;
+}
+
+.btn-primary:hover {
+    background: white;
+    transform: translateY(-3px);
+}
+
+.btn-outline {
+    border: 1px solid white;
+    color: white;
+}
+
+.btn-outline:hover {
+    background: white;
+    color: #092c24;
+}
+
+/* INTRO */
+.intro {
+    padding: 75px 8%;
+    text-align: center;
+    background: #f5f8f5;
+    color: #123b2e;
+}
+
+.intro h2 {
+    font-size: 34px;
+    margin-bottom: 15px;
+}
+
+.intro p {
+    max-width: 700px;
+    margin: auto;
+    color: #65766d;
+    line-height: 1.8;
+}
+
+/* FEATURES */
+.features {
+    background: #f5f8f5;
+    padding: 10px 8% 80px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.feature {
+    background: white;
+    padding: 30px 22px;
+    border-radius: 10px;
+    border: 1px solid #e3ebe5;
+}
+
+.symbol {
+    font-size: 30px;
+    margin-bottom: 18px;
+}
+
+.feature h3 {
+    color: #123b2e;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.feature p {
+    color: #728078;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* CALL TO ACTION */
+.callout {
+    padding: 75px 8%;
+    text-align: center;
+    background: #103e30;
+}
+
+.callout h2 {
+    font-size: 36px;
+    margin-bottom: 15px;
+}
+
+.callout p {
+    color: #d0e2d6;
+    margin-bottom: 28px;
+    line-height: 1.7;
+}
+
+/* FOOTER */
+footer {
+    background: #061f19;
+    padding: 28px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+footer p {
+    color: #a9beb2;
+    font-size: 13px;
+}
+
+footer a {
+    color: #d5e7dc;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: #8dd7a8;
+}
+
+/* MOBILE */
+@media (max-width: 800px) {
+    header {
+        padding: 18px 5%;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    nav {
+        gap: 17px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .hero {
+        min-height: 620px;
+        padding: 65px 7%;
+        background-image:
+          linear-gradient(rgba(4,25,20,.72), rgba(4,25,20,.78)),
+          url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=85");
+    }
+
+    .hero p {
+        font-size: 16px;
+    }
+
+    .features {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 10px 5% 55px;
+    }
+
+    .intro {
+        padding: 55px 7%;
+    }
+
+    .callout h2 {
+        font-size: 29px;
+    }
+
+    footer {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 450px) {
+    .features {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 49px;
+    }
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<div>
-<div class="logo">YEMBER<span>.</span></div>
-<small>KASHMIR RIDES</small>
-</div>
-<div>🇵🇰</div>
+    <div class="logo">
+        YEMBER
+        <small>KASHMIR RIDES</small>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="passenger.html">Passenger</a>
+        <a href="driver.html">Driver</a>
+        <a href="register.html">Join Us</a>
+    </nav>
 </header>
 
 <section class="hero">
-<h1>Your Journey Starts Here.</h1>
-<p>Smarter rides. Better journeys.<br>
-Connecting Kashmir, one ride at a time.</p>
+    <div class="hero-content">
+
+        <div class="location">
+            MUZAFFARABAD · AZAD KASHMIR
+        </div>
+
+        <h1>
+            A Better Way<br>
+            To <span>Move.</span>
+        </h1>
+
+        <p>
+            Discover a smarter local travel experience.
+            YEMBER is bringing passengers and drivers
+            together through a new way to travel.
+        </p>
+
+        <div class="buttons">
+            <a href="passenger.html" class="btn btn-primary">
+                EXPLORE YEMBER →
+            </a>
+
+            <a href="register.html" class="btn btn-outline">
+                BECOME A DRIVER
+            </a>
+        </div>
+
+    </div>
 </section>
 
-<main class="cards">
+<section class="intro">
+    <h2>Inspired by Kashmir. Built for the Journey.</h2>
+    <p>
+        A local idea with a bigger vision.
+        We are working towards making everyday journeys
+        simpler, smarter and more accessible.
+    </p>
+</section>
 
-<div class="card">
-<div class="symbol">🚘</div>
-<h2>Passenger</h2>
-<p>Book your ride and travel around your city.</p>
-<a href="passenger.html">Book a Ride</a>
-</div>
+<section class="features">
 
-<div class="card">
-<div class="symbol">🏍️</div>
-<h2>Driver</h2>
-<p>Access your dashboard and accept ride requests.</p>
-<a href="driver.html">Driver Login</a>
-</div>
+    <div class="feature">
+        <div class="symbol">🚘</div>
+        <h3>Easy Rides</h3>
+        <p>A simple way to request your journey.</p>
+    </div>
 
-<div class="card">
-<div class="symbol">🛡️</div>
-<h2>Administrator</h2>
-<p>Manage driver applications and platform operations.</p>
-<a href="admin.html">Admin Login</a>
-</div>
+    <div class="feature">
+        <div class="symbol">🤝</div>
+        <h3>Fare Flexibility</h3>
+        <p>A ride experience designed around passenger and driver offers.</p>
+    </div>
 
-</main>
+    <div class="feature">
+        <div class="symbol">📍</div>
+        <h3>Local Focus</h3>
+        <p>Created with the people and places of Kashmir in mind.</p>
+    </div>
+
+    <div class="feature">
+        <div class="symbol">🌿</div>
+        <h3>Growing Vision</h3>
+        <p>Building a better local travel experience, step by step.</p>
+    </div>
+
+</section>
+
+<section class="callout">
+    <h2>The Journey Starts Here.</h2>
+    <p>
+        YEMBER — A new travel vision for Kashmir.
+        <br>Follow our journey as we build something new.
+    </p>
+
+    <a href="passenger.html" class="btn btn-primary">
+        EXPLORE THE PLATFORM →
+    </a>
+</section>
 
 <footer>
-<strong>YEMBER — Kashmir Rides</strong>
-<p>Built with a vision for Kashmir.</p>
+    <p>© 2026 YEMBER. Kashmir Rides.</p>
+    <a href="admin.html">Admin Login</a>
 </footer>
 
 </body>
