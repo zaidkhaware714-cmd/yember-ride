@@ -9,61 +9,20 @@
 
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f3f6f4;
-  color:#18352d;
-}
-header{
-  background:#103d32;
-  color:white;
-  padding:20px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:10px;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#18352d}
+header{background:#103d32;color:white;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 header h1{margin:0;font-size:25px;letter-spacing:2px}
 header span{font-size:13px;color:#c9ded5}
 main{max-width:900px;margin:25px auto;padding:0 15px}
-.card{
-  background:white;
-  padding:22px;
-  border-radius:14px;
-  margin-bottom:18px;
-  box-shadow:0 4px 18px rgba(0,0,0,.06);
-}
+.card{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
 h2{margin-top:0}
-input{
-  width:100%;
-  padding:13px;
-  margin:8px 0 14px;
-  border:1px solid #ccd8d2;
-  border-radius:8px;
-  font-size:15px;
-}
-button{
-  border:0;
-  border-radius:8px;
-  padding:12px 17px;
-  background:#103d32;
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
-  margin:5px 4px 5px 0;
-}
+input{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #ccd8d2;border-radius:8px;font-size:15px}
+button{border:0;border-radius:8px;padding:12px 17px;background:#103d32;color:white;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}
 button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#64766e}
 .danger{background:#a83232}
 .success{background:#18734d}
-.ride{
-  border:1px solid #dce5df;
-  border-radius:10px;
-  padding:16px;
-  margin:12px 0;
-}
+.ride{border:1px solid #dce5df;border-radius:10px;padding:16px;margin:12px 0}
 .ride p{margin:8px 0;line-height:1.5}
 .status{font-weight:bold;color:#18734d}
 .message{margin-top:12px;font-size:14px;line-height:1.5}
@@ -84,47 +43,45 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <main>
 
-  <section class="card" id="loginPanel">
-    <h2>Driver Login</h2>
-    <p class="small">Login using your approved driver account.</p>
+<section class="card" id="loginPanel">
+  <h2>Driver Login</h2>
+  <p class="small">Login using your approved driver account.</p>
 
-    <form id="loginForm">
-      <label>Email address</label>
-      <input type="email" id="email" required placeholder="Enter your email">
+  <form id="loginForm">
+    <label>Email address</label>
+    <input type="email" id="email" required placeholder="Enter your email">
 
-      <label>Password</label>
-      <input type="password" id="password" required placeholder="Enter your password">
+    <label>Password</label>
+    <input type="password" id="password" required placeholder="Enter your password">
 
-      <button type="submit" id="loginBtn">Login</button>
-    </form>
+    <button type="submit" id="loginBtn">Login</button>
+  </form>
 
-    <div class="message" id="loginMessage"></div>
-  </section>
+  <div class="message" id="loginMessage"></div>
+</section>
 
-  <section class="hidden" id="driverPanel">
+<section class="hidden" id="driverPanel">
 
-    <div class="card">
-      <h2>Welcome, <span id="driverName">Driver</span></h2>
-      <p class="status" id="driverStatus">Approved Driver</p>
-      <button class="secondary" id="loadBtn">Refresh Rides</button>
-      <button class="danger" id="logoutBtn">Logout</button>
-      <div class="message" id="message"></div>
-    </div>
+  <div class="card">
+    <h2>Welcome, <span id="driverName">Driver</span></h2>
+    <p class="status" id="driverStatus">Approved Driver</p>
+    <button class="secondary" id="loadBtn">Refresh Rides</button>
+    <button class="danger" id="logoutBtn">Logout</button>
+    <div class="message" id="message"></div>
+  </div>
 
-    <div class="card">
-      <h2>Available Rides</h2>
-      <p class="small">Ride requests waiting for a driver.</p>
-      <div id="rides">Loading rides...</div>
-    </div>
+  <div class="card">
+    <h2>Available Rides</h2>
+    <p class="small">Ride requests waiting for a driver.</p>
+    <div id="rides">Loading rides...</div>
+  </div>
 
-    <div class="card">
-      <h2>My Accepted Rides</h2>
-      <div id="activeMessage" class="small"></div>
-      <div id="activeRides">No accepted rides currently.</div>
-    </div>
+  <div class="card">
+    <h2>My Accepted Rides</h2>
+    <div id="activeRides">No accepted rides currently.</div>
+  </div>
 
-  </section>
-
+</section>
 </main>
 
 <script type="module">
@@ -173,7 +130,6 @@ let trackingRideId = null;
 let lastLocationWrite = 0;
 let locationWriteInProgress = false;
 
-
 const loginPanel = document.getElementById("loginPanel");
 const driverPanel = document.getElementById("driverPanel");
 const loginForm = document.getElementById("loginForm");
@@ -182,7 +138,6 @@ const loginMessage = document.getElementById("loginMessage");
 const message = document.getElementById("message");
 const ridesBox = document.getElementById("rides");
 const activeRidesBox = document.getElementById("activeRides");
-
 
 function showMessage(text){
   message.textContent = text;
@@ -199,7 +154,7 @@ function escapeHTML(value){
 }
 
 
-// DRIVER LOGIN
+// LOGIN
 
 loginForm.addEventListener("submit", async function(event){
   event.preventDefault();
@@ -251,7 +206,7 @@ loginForm.addEventListener("submit", async function(event){
 });
 
 
-// LOAD AVAILABLE AND ACCEPTED RIDES
+// LOAD RIDES
 
 async function loadRides(){
 
@@ -277,9 +232,7 @@ async function loadRides(){
       ridesBox.innerHTML = "";
 
       availableSnapshot.forEach(rideDoc => {
-
         const ride = rideDoc.data();
-
         const card = document.createElement("div");
         card.className = "ride";
 
@@ -288,15 +241,12 @@ async function loadRides(){
           <p><strong>Destination:</strong> ${escapeHTML(ride.destination)}</p>
           <p><strong>Vehicle:</strong> ${escapeHTML(ride.vehicle)}</p>
           <p><strong>Passenger Offer:</strong> Rs. ${escapeHTML(ride.fare)}</p>
-          <button class="success" data-accept="${escapeHTML(rideDoc.id)}">
-            Accept Ride
-          </button>
+          <button class="success" data-accept="${escapeHTML(rideDoc.id)}">Accept Ride</button>
         `;
 
         ridesBox.appendChild(card);
       });
     }
-
 
     const activeQuery = query(
       collection(db,"rideRequests"),
@@ -304,12 +254,10 @@ async function loadRides(){
     );
 
     const activeSnapshot = await getDocs(activeQuery);
-
     const acceptedRides = [];
 
     activeSnapshot.forEach(rideDoc => {
       const ride = rideDoc.data();
-
       if(ride.status === "accepted"){
         acceptedRides.push({id:rideDoc.id,data:ride});
       }
@@ -323,9 +271,7 @@ async function loadRides(){
       activeRidesBox.innerHTML = "";
 
       acceptedRides.forEach(item => {
-
         const ride = item.data;
-
         const card = document.createElement("div");
         card.className = "ride";
 
@@ -336,19 +282,9 @@ async function loadRides(){
           <p><strong>Fare:</strong> Rs. ${escapeHTML(ride.fare)}</p>
           <p class="status">Ride accepted</p>
 
-          <div id="locationControls-${escapeHTML(item.id)}">
-            <button class="success" data-start="${escapeHTML(item.id)}">
-              Start Live Location
-            </button>
-
-            <button class="secondary" data-stop="${escapeHTML(item.id)}">
-              Stop Sharing Location
-            </button>
-
-            <button class="danger" data-complete="${escapeHTML(item.id)}">
-              Complete Ride
-            </button>
-          </div>
+          <button class="success" data-start="${escapeHTML(item.id)}">Start Live Location</button>
+          <button class="secondary" data-stop="${escapeHTML(item.id)}">Stop Sharing Location</button>
+          <button class="danger" data-complete="${escapeHTML(item.id)}">Complete Ride</button>
 
           <p class="small" id="locationStatus-${escapeHTML(item.id)}">
             Live location is not active.
@@ -366,14 +302,13 @@ async function loadRides(){
 }
 
 
-// ACCEPT A RIDE
+// ACCEPT RIDE
 
 async function acceptRide(rideId){
 
   if(!currentUser || !currentDriver) return;
 
   try{
-
     const rideRef = doc(db,"rideRequests",rideId);
     const rideSnap = await getDoc(rideRef);
 
@@ -396,7 +331,6 @@ async function acceptRide(rideId){
     });
 
     showMessage("Ride accepted successfully!");
-
     await loadRides();
 
   }catch(error){
@@ -405,7 +339,7 @@ async function acceptRide(rideId){
 }
 
 
-// START LIVE GPS LOCATION
+// START LIVE GPS
 
 function startLiveLocation(rideId){
 
@@ -467,7 +401,6 @@ function startLiveLocation(rideId){
       }finally{
         locationWriteInProgress = false;
       }
-
     },
 
     function(error){
@@ -498,7 +431,7 @@ function startLiveLocation(rideId){
 }
 
 
-// STOP LIVE GPS LOCATION
+// STOP LIVE GPS
 
 function stopLiveLocation(){
 
@@ -532,7 +465,6 @@ async function completeRide(rideId){
     });
 
     showMessage("Ride completed successfully!");
-
     await loadRides();
 
   }catch(error){
@@ -550,13 +482,9 @@ document.addEventListener("click",function(event){
   const stopId = event.target.dataset.stop;
   const completeId = event.target.dataset.complete;
 
-  if(acceptId){
-    acceptRide(acceptId);
-  }
+  if(acceptId) acceptRide(acceptId);
 
-  if(startId){
-    startLiveLocation(startId);
-  }
+  if(startId) startLiveLocation(startId);
 
   if(stopId){
     stopLiveLocation();
@@ -569,9 +497,7 @@ document.addEventListener("click",function(event){
     }
   }
 
-  if(completeId){
-    completeRide(completeId);
-  }
+  if(completeId) completeRide(completeId);
 });
 
 
@@ -588,6 +514,7 @@ document.getElementById("logoutBtn").addEventListener("click",async function(){
 
   try{
     await signOut(auth);
+
     currentUser = null;
     currentDriver = null;
 
@@ -603,6 +530,5 @@ document.getElementById("logoutBtn").addEventListener("click",async function(){
 });
 
 </script>
-
 </body>
 </html>
