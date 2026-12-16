@@ -16,16 +16,19 @@ header p{margin-top:5px;color:#c9ddd3}
 main{max-width:800px;margin:25px auto;padding:15px}
 .panel{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 14px #00000010}
 h2{font-size:20px;margin-bottom:15px}
+h3{margin-bottom:12px}
 label{display:block;font-weight:bold;font-size:14px;margin:12px 0 6px}
 input{width:100%;padding:13px;border:1px solid #ccd8d0;border-radius:8px;font-size:16px}
 button{border:0;border-radius:8px;padding:12px 16px;background:#176b4d;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin:7px 5px 5px 0}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#52665d}
+.complete{background:#176b4d}
 .ride{border:1px solid #dce6df;border-radius:10px;padding:16px;margin:12px 0}
 .ride p{margin:8px 0;color:#52665d;overflow-wrap:anywhere}
-#message{padding:12px;margin-top:12px;background:#edf4ef;border-radius:8px;white-space:pre-wrap}
-.hidden{display:none}
 .fare{font-size:20px;font-weight:bold;color:#176b4d}
+#message,#activeMessage{padding:12px;margin-top:12px;background:#edf4ef;border-radius:8px;white-space:pre-wrap}
+.hidden{display:none}
+.section-title{margin-top:22px;border-bottom:1px solid #dce6df;padding-bottom:10px}
 </style>
 </head>
 
@@ -55,13 +58,18 @@ button:disabled{opacity:.5}
 
 <section class="panel hidden" id="driverPanel">
 <h2>Welcome, <span id="driverName"></span></h2>
-<p id="driverStatus">Checking driver approval...</p>
+<p id="driverStatus">Account status: APPROVED</p>
 
-<button id="loadBtn">Load Available Rides</button>
+<button id="loadBtn">Refresh Rides</button>
 <button id="logoutBtn" class="secondary">Logout</button>
 
-<div id="message">Your ride requests will appear here.</div>
+<h3 class="section-title">Available Rides</h3>
+<div id="message">Loading rides...</div>
 <div id="rides"></div>
+
+<h3 class="section-title">My Accepted Rides</h3>
+<div id="activeMessage">Loading your accepted rides...</div>
+<div id="activeRides"></div>
 </section>
 
 </main>
@@ -106,6 +114,8 @@ const driverPanel = document.getElementById("driverPanel");
 const loginMessage = document.getElementById("loginMessage");
 const message = document.getElementById("message");
 const ridesBox = document.getElementById("rides");
+const activeMessage = document.getElementById("activeMessage");
+const activeRidesBox = document.getElementById("activeRides");
 
 let currentDriver = null;
 
@@ -157,80 +167,157 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   }
 });
 
+function addRideDetails(card, ride) {
+  const heading = document.createElement("h3");
+  heading.textContent = ride.vehicle || "Ride request";
+
+  const pickup = document.createElement("p");
+  pickup.textContent = "Pickup: " + (ride.pickup || "Not provided");
+
+  const destination = document.createElement("p");
+  destination.textContent = "Destination: " + (ride.destination || "Not provided");
+
+  const fare = document.createElement("p");
+  fare.className = "fare";
+  fare.textContent = "Passenger offer: Rs. " + ride.fare;
+
+  card.append(heading,pickup,destination,fare);
+}
+
 async function loadRides() {
   if (!currentDriver || !auth.currentUser) return;
 
   ridesBox.replaceChildren();
+  activeRidesBox.replaceChildren();
+
   message.textContent = "Loading available rides...";
+  activeMessage.textContent = "Loading your accepted rides...";
 
   try {
-    const ridesQuery = query(
+    // Find rides waiting for a driver.
+    const availableQuery = query(
       collection(db,"rideRequests"),
       where("status","==","requested")
     );
 
-    const snapshot = await getDocs(ridesQuery);
+    // Find rides accepted by this driver.
+    const acceptedQuery = query(
+      collection(db,"rideRequests"),
+      where("driverUid","==",currentDriver.uid)
+    );
 
-    if (snapshot.empty) {
+    const [availableSnapshot, acceptedSnapshot] = await Promise.all([
+      getDocs(availableQuery),
+      getDocs(acceptedQuery)
+    ]);
+
+    if (availableSnapshot.empty) {
       message.textContent = "No available rides right now. Check again later.";
-      return;
+    } else {
+      message.textContent = availableSnapshot.size + " available ride(s).";
+
+      availableSnapshot.forEach((rideDoc) => {
+        const ride = rideDoc.data();
+
+        const card = document.createElement("div");
+        card.className = "ride";
+
+        addRideDetails(card,ride);
+
+        const accept = document.createElement("button");
+        accept.textContent = "Accept Ride";
+
+        accept.onclick = async () => {
+          accept.disabled = true;
+          accept.textContent = "Accepting...";
+
+          try {
+            await updateDoc(doc(db,"rideRequests",rideDoc.id),{
+              status:"accepted",
+              driverUid:currentDriver.uid,
+              driverName:currentDriver.name,
+              acceptedAt:serverTimestamp()
+            });
+
+            message.textContent = "Ride accepted successfully!";
+            await loadRides();
+
+          } catch(error) {
+            message.textContent =
+              "Could not accept ride: " + error.message +
+              ". It may already have been accepted by another driver.";
+
+            accept.disabled = false;
+            accept.textContent = "Accept Ride";
+          }
+        };
+
+        card.append(accept);
+        ridesBox.append(card);
+      });
     }
 
-    message.textContent = snapshot.size + " available ride(s).";
+    // Display only rides that are still accepted.
+    const activeList = acceptedSnapshot.docs.filter(
+      rideDoc => rideDoc.data().status === "accepted"
+    );
 
-    snapshot.forEach((rideDoc) => {
-      const ride = rideDoc.data();
+    if (activeList.length === 0) {
+      activeMessage.textContent = "You have no accepted rides currently.";
+    } else {
+      activeMessage.textContent = activeList.length + " active ride(s).";
 
-      const card = document.createElement("div");
-      card.className = "ride";
+      activeList.forEach((rideDoc) => {
+        const ride = rideDoc.data();
 
-      const heading = document.createElement("h3");
-      heading.textContent = ride.vehicle || "Ride request";
+        const card = document.createElement("div");
+        card.className = "ride";
 
-      const pickup = document.createElement("p");
-      pickup.textContent = "Pickup: " + (ride.pickup || "Not provided");
+        addRideDetails(card,ride);
 
-      const destination = document.createElement("p");
-      destination.textContent = "Destination: " + (ride.destination || "Not provided");
+        const status = document.createElement("p");
+        status.textContent = "Status: ACCEPTED";
 
-      const fare = document.createElement("p");
-      fare.className = "fare";
-      fare.textContent = "Passenger offer: " + ride.fare;
+        const complete = document.createElement("button");
+        complete.className = "complete";
+        complete.textContent = "Complete Ride";
 
-      const accept = document.createElement("button");
-      accept.textContent = "Accept Ride";
+        complete.onclick = async () => {
+          const confirmed = confirm(
+            "Are you sure this ride has been completed?"
+          );
 
-      accept.onclick = async () => {
-        accept.disabled = true;
-        accept.textContent = "Accepting...";
+          if (!confirmed) return;
 
-        try {
-          await updateDoc(doc(db,"rideRequests",rideDoc.id),{
-            status:"accepted",
-            driverUid:currentDriver.uid,
-            driverName:currentDriver.name,
-            acceptedAt:serverTimestamp()
-          });
+          complete.disabled = true;
+          complete.textContent = "Completing...";
 
-          message.textContent = "Ride accepted successfully!";
-          await loadRides();
+          try {
+            await updateDoc(doc(db,"rideRequests",rideDoc.id),{
+              status:"completed",
+              completedAt:serverTimestamp()
+            });
 
-        } catch(error) {
-          message.textContent =
-            "Could not accept ride: " + error.message +
-            ". It may already have been accepted by another driver.";
+            activeMessage.textContent = "Ride completed successfully!";
+            await loadRides();
 
-          accept.disabled = false;
-          accept.textContent = "Accept Ride";
-        }
-      };
+          } catch(error) {
+            activeMessage.textContent =
+              "Could not complete ride: " + error.message;
 
-      card.append(heading,pickup,destination,fare,accept);
-      ridesBox.append(card);
-    });
+            complete.disabled = false;
+            complete.textContent = "Complete Ride";
+          }
+        };
+
+        card.append(status,complete);
+        activeRidesBox.append(card);
+      });
+    }
 
   } catch(error) {
     message.textContent = "Could not load rides: " + error.message;
+    activeMessage.textContent = "Could not load accepted rides: " + error.message;
   }
 }
 
@@ -238,10 +325,15 @@ document.getElementById("loadBtn").onclick = loadRides;
 
 document.getElementById("logoutBtn").onclick = async () => {
   await signOut(auth);
+
   currentDriver = null;
+
   ridesBox.replaceChildren();
+  activeRidesBox.replaceChildren();
+
   driverPanel.classList.add("hidden");
   loginPanel.classList.remove("hidden");
+
   document.getElementById("password").value = "";
   loginMessage.textContent = "You have logged out.";
 };
