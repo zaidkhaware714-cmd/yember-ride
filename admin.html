@@ -37,8 +37,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .green{color:#14764c}
 .orange{color:#a56a12}
 .red{color:#a83232}
-#message{display:none;padding:12px;background:#eaf3ee;border-radius:8px;margin-bottom:15px}
-table{width:100%;border-collapse:collapse;min-width:650px}
+#message{display:none;padding:12px;background:#eaf3ee;border-radius:8px;margin-bottom:15px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;min-width:850px}
 th,td{text-align:left;padding:12px;border-bottom:1px solid #e5ece7;font-size:14px}
 th{background:#f5f8f6}
 .table-wrap{overflow-x:auto}
@@ -79,33 +79,17 @@ th{background:#f5f8f6}
 
 <div class="card">
 <h2>YEMBER Overview</h2>
-<p class="muted">Live operational information from your Firebase database.</p>
+<p class="muted">Operational information from your Firebase database.</p>
+
 <div class="grid">
-<div class="stat">
-<p>Total Drivers</p>
-<h2 id="totalDrivers">0</h2>
+<div class="stat"><p>Total Drivers</p><h2 id="totalDrivers">0</h2></div>
+<div class="stat"><p>Pending Drivers</p><h2 id="pendingDrivers">0</h2></div>
+<div class="stat"><p>Approved Drivers</p><h2 id="approvedDrivers">0</h2></div>
+<div class="stat"><p>Total Rides</p><h2 id="totalRides">0</h2></div>
+<div class="stat"><p>Active Rides</p><h2 id="activeRides">0</h2></div>
+<div class="stat"><p>Completed Rides</p><h2 id="completedRides">0</h2></div>
 </div>
-<div class="stat">
-<p>Pending Drivers</p>
-<h2 id="pendingDrivers">0</h2>
-</div>
-<div class="stat">
-<p>Approved Drivers</p>
-<h2 id="approvedDrivers">0</h2>
-</div>
-<div class="stat">
-<p>Total Rides</p>
-<h2 id="totalRides">0</h2>
-</div>
-<div class="stat">
-<p>Active Rides</p>
-<h2 id="activeRides">0</h2>
-</div>
-<div class="stat">
-<p>Completed Rides</p>
-<h2 id="completedRides">0</h2>
-</div>
-</div>
+
 <br>
 <button class="secondary" id="refreshBtn">Refresh Dashboard</button>
 <button class="danger" id="logoutBtn">Logout</button>
@@ -121,7 +105,7 @@ th{background:#f5f8f6}
 <section id="overview" class="panel active card">
 <h2>Admin Activity</h2>
 <p>Welcome to the YEMBER administration centre.</p>
-<p class="muted">Use the tabs above to manage drivers, monitor rides and review estimated commission.</p>
+<p class="muted">Manage drivers, monitor rides and review commission records.</p>
 </section>
 
 <section id="drivers" class="panel card">
@@ -136,22 +120,39 @@ th{background:#f5f8f6}
 
 <section id="revenue" class="panel card">
 <h2>Commission Report</h2>
-<p class="muted">Estimated commission calculated from completed rides only.</p>
+<p class="muted">Commission records are calculated from completed rides.</p>
+
 <div class="grid">
 <div class="stat">
 <p>Completed Ride Value</p>
 <h2 id="rideValue">Rs. 0</h2>
 </div>
 <div class="stat">
-<p>Estimated Commission</p>
+<p>Total Estimated Commission</p>
 <h2 id="commissionValue">Rs. 0</h2>
 </div>
+<div class="stat">
+<p>Commission Paid</p>
+<h2 id="paidCommission">Rs. 0</h2>
 </div>
+<div class="stat">
+<p>Commission Outstanding</p>
+<h2 id="pendingCommission">Rs. 0</h2>
+</div>
+</div>
+
 <br>
 <label>Commission percentage</label>
 <input type="number" id="commissionRate" min="0" max="100" value="10">
-<p class="muted">Changing this rate recalculates the estimate on this page only. It does not charge drivers or store payments.</p>
-<button id="calculateBtn">Calculate Commission</button>
+<p class="muted">This rate is used for unpaid commission estimates. Changing it does not change previously recorded payments.</p>
+<button id="calculateBtn">Recalculate Commission</button>
+
+<hr style="border:0;border-top:1px solid #e5ece7;margin:25px 0">
+
+<h2>Individual Commission Records</h2>
+<p class="muted">Each completed ride appears below. Mark a commission as paid only after you have actually received it.</p>
+
+<div id="commissionList">Loading commission records...</div>
 </section>
 
 </section>
@@ -213,7 +214,21 @@ function safe(value){
 }
 
 function money(value){
- return Number(value || 0).toLocaleString("en-PK");
+ return Number(value || 0).toLocaleString("en-PK",{
+  maximumFractionDigits:2
+ });
+}
+
+function getFare(ride){
+ return Number(ride.agreedFare ?? ride.counterFare ?? ride.fare ?? 0);
+}
+
+function getRate(){
+ const rate=Number(document.getElementById("commissionRate").value);
+ if(!Number.isFinite(rate) || rate<0 || rate>100){
+  throw new Error("Enter a commission rate between 0 and 100.");
+ }
+ return rate;
 }
 
 onAuthStateChanged(auth,user=>{
@@ -342,7 +357,7 @@ function renderRides(){
       <td>${safe(ride.pickup)} → ${safe(ride.destination)}</td>
       <td>${safe(ride.vehicle)}</td>
       <td>${safe(ride.driverName || "Not assigned")}</td>
-      <td>Rs. ${money(ride.agreedFare ?? ride.counterFare ?? ride.fare)}</td>
+      <td>Rs. ${money(getFare(ride))}</td>
       <td>${safe(ride.status)}</td>
       <td>${safe(ride.id)}</td>
      </tr>
@@ -395,26 +410,153 @@ document.querySelectorAll(".tab").forEach(button=>{
 });
 
 function calculateCommission(){
- const rate=Number(document.getElementById("commissionRate").value);
+ try{
+  const rate=getRate();
+  const completed=ridesData.filter(r=>r.status==="completed");
 
- if(!Number.isFinite(rate) || rate<0 || rate>100){
-  message("Enter a commission rate between 0 and 100.");
+  const total=completed.reduce((sum,ride)=>sum+getFare(ride),0);
+
+  let paid=0;
+  let outstanding=0;
+
+  completed.forEach(ride=>{
+   if(ride.commissionStatus==="paid"){
+    paid+=Number(ride.commissionAmount || 0);
+   }else{
+    outstanding+=getFare(ride)*rate/100;
+   }
+  });
+
+  document.getElementById("rideValue").textContent="Rs. "+money(total);
+  document.getElementById("commissionValue").textContent="Rs. "+money(paid+outstanding);
+  document.getElementById("paidCommission").textContent="Rs. "+money(paid);
+  document.getElementById("pendingCommission").textContent="Rs. "+money(outstanding);
+
+  renderCommissionRecords(rate);
+
+ }catch(error){
+  message(error.message);
+ }
+}
+
+function renderCommissionRecords(rate){
+ const container=document.getElementById("commissionList");
+ const completed=ridesData.filter(r=>r.status==="completed");
+
+ if(!completed.length){
+  container.innerHTML="<p>No completed rides available for commission records.</p>";
   return;
  }
 
- const completed=ridesData.filter(r=>r.status==="completed");
+ const table=document.createElement("div");
+ table.className="table-wrap";
 
- const total=completed.reduce((sum,ride)=>{
-  return sum+Number(ride.agreedFare ?? ride.fare ?? 0);
- },0);
+ table.innerHTML=`
+  <table>
+   <thead>
+    <tr>
+     <th>Driver</th>
+     <th>Ride ID</th>
+     <th>Fare</th>
+     <th>Commission</th>
+     <th>Driver Amount</th>
+     <th>Payment Status</th>
+     <th>Action</th>
+    </tr>
+   </thead>
+   <tbody>
+    ${completed.map(ride=>{
+     const fare=getFare(ride);
+     const isPaid=ride.commissionStatus==="paid";
+     const commission=isPaid
+      ? Number(ride.commissionAmount || 0)
+      : fare*rate/100;
+     const usedRate=isPaid
+      ? Number(ride.commissionRate ?? rate)
+      : rate;
+     const driverAmount=fare-commission;
 
- const commission=total*rate/100;
+     return `
+      <tr>
+       <td>${safe(ride.driverName || "Not assigned")}</td>
+       <td>${safe(ride.id)}</td>
+       <td>Rs. ${money(fare)}</td>
+       <td>Rs. ${money(commission)} (${money(usedRate)}%)</td>
+       <td>Rs. ${money(driverAmount)}</td>
+       <td class="${isPaid?'green':'orange'}">
+        ${isPaid?'PAID':'PENDING'}
+       </td>
+       <td>
+        ${isPaid
+         ? '<span class="green">Recorded</span>'
+         : `<button data-payment-id="${safe(ride.id)}">Mark as Paid</button>`
+        }
+       </td>
+      </tr>
+     `;
+    }).join("")}
+   </tbody>
+  </table>
+ `;
 
- document.getElementById("rideValue").textContent="Rs. "+money(total);
- document.getElementById("commissionValue").textContent="Rs. "+money(commission);
+ container.innerHTML="";
+ container.appendChild(table);
 }
 
+document.getElementById("commissionList").addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-payment-id]");
+ if(!button) return;
+
+ const id=button.dataset.paymentId;
+ const ride=ridesData.find(r=>r.id===id);
+
+ if(!ride || ride.status!=="completed"){
+  message("This completed ride could not be found.");
+  return;
+ }
+
+ if(ride.commissionStatus==="paid"){
+  message("This commission is already recorded as paid.");
+  return;
+ }
+
+ let rate;
+ try{
+  rate=getRate();
+ }catch(error){
+  message(error.message);
+  return;
+ }
+
+ const fare=getFare(ride);
+ const commission=Number((fare*rate/100).toFixed(2));
+
+ if(!confirm(
+  "Confirm that you have received Rs. "+money(commission)+
+  " commission for this ride?"
+ )) return;
+
+ button.disabled=true;
+
+ try{
+  await updateDoc(doc(db,"rideRequests",id),{
+   commissionStatus:"paid",
+   commissionRate:rate,
+   commissionAmount:commission,
+   commissionMarkedPaidAt:Date.now()
+  });
+
+  message("Commission payment recorded successfully.");
+  await loadDashboard();
+
+ }catch(error){
+  message("Payment record error: "+error.message);
+  button.disabled=false;
+ }
+});
+
 document.getElementById("calculateBtn").addEventListener("click",calculateCommission);
+document.getElementById("commissionRate").addEventListener("change",calculateCommission);
 document.getElementById("refreshBtn").addEventListener("click",loadDashboard);
 
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
