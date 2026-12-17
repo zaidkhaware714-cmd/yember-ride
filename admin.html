@@ -24,7 +24,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
 .stat{background:#f5f8f6;padding:18px;border-radius:10px}
 .stat p{margin:0;color:#687970;font-size:13px}
-.stat h2{font-size:28px;margin:10px 0 0}
+.stat h2{font-size:28px;margin:10px 0 0;overflow-wrap:anywhere}
 .tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
 .tab{background:#e5eee9;color:#103d32}
 .tab.active{background:#103d32;color:white}
@@ -43,6 +43,7 @@ th,td{text-align:left;padding:12px;border-bottom:1px solid #e5ece7;font-size:14p
 th{background:#f5f8f6}
 .table-wrap{overflow-x:auto}
 .hidden{display:none}
+hr{border:0;border-top:1px solid #e5ece7;margin:25px 0}
 @media(max-width:600px){
  header{padding:16px}
  main{padding:10px}
@@ -100,12 +101,13 @@ th{background:#f5f8f6}
 <button class="tab" data-tab="drivers">Drivers</button>
 <button class="tab" data-tab="rides">All Rides</button>
 <button class="tab" data-tab="revenue">Revenue</button>
+<button class="tab" data-tab="earnings">Driver Earnings</button>
 </div>
 
 <section id="overview" class="panel active card">
 <h2>Admin Activity</h2>
 <p>Welcome to the YEMBER administration centre.</p>
-<p class="muted">Manage drivers, monitor rides and review commission records.</p>
+<p class="muted">Manage drivers, monitor rides and review financial reports.</p>
 </section>
 
 <section id="drivers" class="panel card">
@@ -147,12 +149,47 @@ th{background:#f5f8f6}
 <p class="muted">This rate is used for unpaid commission estimates. Changing it does not change previously recorded payments.</p>
 <button id="calculateBtn">Recalculate Commission</button>
 
-<hr style="border:0;border-top:1px solid #e5ece7;margin:25px 0">
+<hr>
 
 <h2>Individual Commission Records</h2>
 <p class="muted">Each completed ride appears below. Mark a commission as paid only after you have actually received it.</p>
 
 <div id="commissionList">Loading commission records...</div>
+</section>
+
+<section id="earnings" class="panel card">
+<h2>Driver Earnings & Financial Reports</h2>
+<p class="muted">Financial breakdown of completed rides, calculated using each ride's recorded fare and commission.</p>
+
+<div class="grid">
+<div class="stat">
+<p>Total Completed Fares</p>
+<h2 id="earningsFare">Rs. 0</h2>
+</div>
+<div class="stat">
+<p>YEMBER Commission</p>
+<h2 id="earningsCommission">Rs. 0</h2>
+</div>
+<div class="stat">
+<p>Total Driver Earnings</p>
+<h2 id="earningsDrivers">Rs. 0</h2>
+</div>
+<div class="stat">
+<p>Completed Rides</p>
+<h2 id="earningsRideCount">0</h2>
+</div>
+</div>
+
+<hr>
+
+<h2>Driver-wise Earnings</h2>
+<p class="muted">Each driver's completed fares, commission, net earnings and ride count.</p>
+
+<div id="driverEarningsList">Loading driver earnings...</div>
+
+<p class="muted" style="margin-top:15px">
+Note: These are calculated earnings, not verified payouts. YEMBER does not transfer money through this report.
+</p>
 </section>
 
 </section>
@@ -229,6 +266,13 @@ function getRate(){
   throw new Error("Enter a commission rate between 0 and 100.");
  }
  return rate;
+}
+
+function getRideCommission(ride,rate){
+ if(ride.commissionStatus==="paid"){
+  return Number(ride.commissionAmount || 0);
+ }
+ return getFare(ride)*rate/100;
 }
 
 onAuthStateChanged(auth,user=>{
@@ -421,9 +465,9 @@ function calculateCommission(){
 
   completed.forEach(ride=>{
    if(ride.commissionStatus==="paid"){
-    paid+=Number(ride.commissionAmount || 0);
+    paid+=getRideCommission(ride,rate);
    }else{
-    outstanding+=getFare(ride)*rate/100;
+    outstanding+=getRideCommission(ride,rate);
    }
   });
 
@@ -433,6 +477,7 @@ function calculateCommission(){
   document.getElementById("pendingCommission").textContent="Rs. "+money(outstanding);
 
   renderCommissionRecords(rate);
+  renderDriverEarnings(rate);
 
  }catch(error){
   message(error.message);
@@ -468,9 +513,7 @@ function renderCommissionRecords(rate){
     ${completed.map(ride=>{
      const fare=getFare(ride);
      const isPaid=ride.commissionStatus==="paid";
-     const commission=isPaid
-      ? Number(ride.commissionAmount || 0)
-      : fare*rate/100;
+     const commission=getRideCommission(ride,rate);
      const usedRate=isPaid
       ? Number(ride.commissionRate ?? rate)
       : rate;
@@ -495,6 +538,117 @@ function renderCommissionRecords(rate){
       </tr>
      `;
     }).join("")}
+   </tbody>
+  </table>
+ `;
+
+ container.innerHTML="";
+ container.appendChild(table);
+}
+
+function renderDriverEarnings(rate){
+ const container=document.getElementById("driverEarningsList");
+ const completed=ridesData.filter(r=>r.status==="completed");
+
+ if(!completed.length){
+  document.getElementById("earningsFare").textContent="Rs. 0";
+  document.getElementById("earningsCommission").textContent="Rs. 0";
+  document.getElementById("earningsDrivers").textContent="Rs. 0";
+  document.getElementById("earningsRideCount").textContent="0";
+  container.innerHTML="<p>No completed rides available yet.</p>";
+  return;
+ }
+
+ const driverMap=new Map();
+
+ let totalFare=0;
+ let totalCommission=0;
+ let totalDriverEarnings=0;
+
+ completed.forEach(ride=>{
+  const fare=getFare(ride);
+  const commission=getRideCommission(ride,rate);
+  const driverAmount=fare-commission;
+
+  totalFare+=fare;
+  totalCommission+=commission;
+  totalDriverEarnings+=driverAmount;
+
+  // Group by driver UID when available.
+  // Use driver name only as a fallback.
+  const driverKey=ride.driverUid
+   ? "uid:"+ride.driverUid
+   : "name:"+(ride.driverName || "Unassigned");
+
+  if(!driverMap.has(driverKey)){
+   driverMap.set(driverKey,{
+    name:ride.driverName || "Unassigned",
+    uid:ride.driverUid || "",
+    rides:0,
+    fare:0,
+    commission:0,
+    earnings:0,
+    paidCommission:0,
+    outstandingCommission:0
+   });
+  }
+
+  const driver=driverMap.get(driverKey);
+
+  driver.rides++;
+  driver.fare+=fare;
+  driver.commission+=commission;
+  driver.earnings+=driverAmount;
+
+  if(ride.commissionStatus==="paid"){
+   driver.paidCommission+=commission;
+  }else{
+   driver.outstandingCommission+=commission;
+  }
+ });
+
+ document.getElementById("earningsFare").textContent="Rs. "+money(totalFare);
+ document.getElementById("earningsCommission").textContent="Rs. "+money(totalCommission);
+ document.getElementById("earningsDrivers").textContent="Rs. "+money(totalDriverEarnings);
+ document.getElementById("earningsRideCount").textContent=completed.length;
+
+ const drivers=Array.from(driverMap.values())
+  .sort((a,b)=>b.earnings-a.earnings);
+
+ const table=document.createElement("div");
+ table.className="table-wrap";
+
+ table.innerHTML=`
+  <table>
+   <thead>
+    <tr>
+     <th>Driver</th>
+     <th>Completed Rides</th>
+     <th>Total Fares</th>
+     <th>Commission</th>
+     <th>Driver Earnings</th>
+     <th>Commission Paid</th>
+     <th>Commission Outstanding</th>
+    </tr>
+   </thead>
+   <tbody>
+    ${drivers.map(driver=>`
+     <tr>
+      <td>
+       <strong>${safe(driver.name)}</strong>
+       ${driver.uid
+        ? `<br><span class="muted">ID: ${safe(driver.uid)}</span>`
+        : '<br><span class="muted">Driver UID unavailable</span>'
+       }
+      </td>
+      <td>${driver.rides}</td>
+      <td>Rs. ${money(driver.fare)}</td>
+      <td>Rs. ${money(driver.commission)}</td>
+      <td class="green"><strong>Rs. ${money(driver.earnings)}</strong></td>
+      <td>Rs. ${money(driver.paidCommission)}</td>
+      <td class="orange">Rs. ${money(driver.outstandingCommission)}</td>
+     </tr>
+    `).join("")}
    </tbody>
   </table>
  `;
