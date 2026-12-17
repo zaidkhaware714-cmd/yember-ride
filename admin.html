@@ -3,215 +3,424 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#103d32">
-<title>YEMBER | Admin Dashboard</title>
+<title>YEMBER | Admin Control Centre</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f1f5f1;color:#18352c}
-header{background:#103d32;color:white;padding:22px}
-header h1{font-size:25px}
-header p{margin-top:5px;color:#c9ddd3}
-main{max-width:850px;margin:25px auto;padding:15px}
-.panel{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 14px #00000010}
-h2{font-size:20px;margin-bottom:16px}
-input{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #ccd8d0;border-radius:8px;font-size:16px}
-button{border:0;border-radius:8px;padding:12px 16px;background:#176b4d;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin:5px 5px 5px 0}
-button:disabled{opacity:.5}
-.reject{background:#a83232}
-.secondary{background:#52665d}
-#message{padding:12px;margin-top:12px;border-radius:8px;background:#edf4ef;white-space:pre-wrap}
-.driver{border:1px solid #dce6df;border-radius:10px;padding:15px;margin:12px 0}
-.driver h3{margin-bottom:9px}
-.driver p{margin:5px 0;color:#52665d;overflow-wrap:anywhere}
-.status{font-weight:bold;color:#176b4d}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5f3;color:#18352d}
+header{background:#103d32;color:white;padding:20px 25px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{margin:0;letter-spacing:2px}
+header p{margin:5px 0 0;color:#c8ddd4}
+main{max-width:1150px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 14px #0000000b}
+h2{margin-top:0}
+input{width:100%;padding:13px;border:1px solid #ccd8d1;border-radius:8px;margin:7px 0 12px;font-size:15px}
+button{border:0;border-radius:7px;padding:10px 14px;background:#103d32;color:white;font-weight:bold;cursor:pointer;margin:3px}
+button.secondary{background:#e5eee9;color:#103d32}
+button.danger{background:#a83232}
+button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.stat{background:#f5f8f6;padding:18px;border-radius:10px}
+.stat p{margin:0;color:#687970;font-size:13px}
+.stat h2{font-size:28px;margin:10px 0 0}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.tab{background:#e5eee9;color:#103d32}
+.tab.active{background:#103d32;color:white}
+.panel{display:none}
+.panel.active{display:block}
+.item{border:1px solid #dce7e0;border-radius:10px;padding:15px;margin:12px 0;overflow-wrap:anywhere}
+.item h3{margin:0 0 10px}
+.muted{color:#687970;font-size:13px}
+.status{font-weight:bold}
+.green{color:#14764c}
+.orange{color:#a56a12}
+.red{color:#a83232}
+#message{display:none;padding:12px;background:#eaf3ee;border-radius:8px;margin-bottom:15px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e5ece7;font-size:14px}
+th{background:#f5f8f6}
+.table-wrap{overflow-x:auto}
 .hidden{display:none}
+@media(max-width:600px){
+ header{padding:16px}
+ main{padding:10px}
+ .card{padding:15px}
+}
 </style>
 </head>
 
 <body>
+
 <header>
-<h1>YEMBER ADMIN</h1>
-<p>Private Administration Panel</p>
+<div>
+<h1>YEMBER</h1>
+<p>Administration Control Centre</p>
+</div>
+<div id="adminLabel">Administrator</div>
 </header>
 
 <main>
-<section class="panel" id="loginPanel">
-<h2>Administrator Login</h2>
-<label>Email address</label>
-<input id="email" type="email" placeholder="Admin email">
-<label>Password</label>
-<input id="password" type="password" placeholder="Admin password">
-<button id="loginBtn">Login</button>
-<div id="loginMessage"></div>
+
+<div id="message"></div>
+
+<section id="loginCard" class="card">
+<h2>Admin Login</h2>
+<p class="muted">Authorized administrators only.</p>
+<form id="loginForm">
+<input id="email" type="email" placeholder="Admin email" required>
+<input id="password" type="password" placeholder="Password" required>
+<button type="submit">Login</button>
+</form>
 </section>
 
-<section class="panel hidden" id="dashboard">
-<h2>Driver Applications</h2>
-<p id="adminInfo"></p>
-<button id="loadBtn">Refresh Applications</button>
-<button id="logoutBtn" class="secondary">Logout</button>
-<div id="message">Login to manage applications.</div>
-<div id="drivers"></div>
+<section id="dashboard" class="hidden">
+
+<div class="card">
+<h2>YEMBER Overview</h2>
+<p class="muted">Live operational information from your Firebase database.</p>
+<div class="grid">
+<div class="stat">
+<p>Total Drivers</p>
+<h2 id="totalDrivers">0</h2>
+</div>
+<div class="stat">
+<p>Pending Drivers</p>
+<h2 id="pendingDrivers">0</h2>
+</div>
+<div class="stat">
+<p>Approved Drivers</p>
+<h2 id="approvedDrivers">0</h2>
+</div>
+<div class="stat">
+<p>Total Rides</p>
+<h2 id="totalRides">0</h2>
+</div>
+<div class="stat">
+<p>Active Rides</p>
+<h2 id="activeRides">0</h2>
+</div>
+<div class="stat">
+<p>Completed Rides</p>
+<h2 id="completedRides">0</h2>
+</div>
+</div>
+<br>
+<button class="secondary" id="refreshBtn">Refresh Dashboard</button>
+<button class="danger" id="logoutBtn">Logout</button>
+</div>
+
+<div class="tabs">
+<button class="tab active" data-tab="overview">Overview</button>
+<button class="tab" data-tab="drivers">Drivers</button>
+<button class="tab" data-tab="rides">All Rides</button>
+<button class="tab" data-tab="revenue">Revenue</button>
+</div>
+
+<section id="overview" class="panel active card">
+<h2>Admin Activity</h2>
+<p>Welcome to the YEMBER administration centre.</p>
+<p class="muted">Use the tabs above to manage drivers, monitor rides and review estimated commission.</p>
+</section>
+
+<section id="drivers" class="panel card">
+<h2>Driver Management</h2>
+<div id="driverList">Loading drivers...</div>
+</section>
+
+<section id="rides" class="panel card">
+<h2>Ride Monitoring</h2>
+<div id="rideList">Loading rides...</div>
+</section>
+
+<section id="revenue" class="panel card">
+<h2>Commission Report</h2>
+<p class="muted">Estimated commission calculated from completed rides only.</p>
+<div class="grid">
+<div class="stat">
+<p>Completed Ride Value</p>
+<h2 id="rideValue">Rs. 0</h2>
+</div>
+<div class="stat">
+<p>Estimated Commission</p>
+<h2 id="commissionValue">Rs. 0</h2>
+</div>
+</div>
+<br>
+<label>Commission percentage</label>
+<input type="number" id="commissionRate" min="0" max="100" value="10">
+<p class="muted">Changing this rate recalculates the estimate on this page only. It does not charge drivers or store payments.</p>
+<button id="calculateBtn">Calculate Commission</button>
+</section>
+
 </section>
 </main>
 
 <script type="module">
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
-getAuth,
-signInWithEmailAndPassword,
-signOut
+ getAuth,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
-getFirestore,
-collection,
-getDocs,
-doc,
-updateDoc
+ getFirestore,
+ collection,
+ getDocs,
+ doc,
+ updateDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-apiKey: "AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
-authDomain: "yember-f44d6.firebaseapp.com",
-projectId: "yember-f44d6",
-storageBucket: "yember-f44d6.firebasestorage.app",
-messagingSenderId: "576593620410",
-appId: "1:576593620410:web:ebc0f4a14c2b490e534183"
+ apiKey: "AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
+ authDomain: "yember-f44d6.firebaseapp.com",
+ projectId: "yember-f44d6",
+ storageBucket: "yember-f44d6.firebasestorage.app",
+ messagingSenderId: "576593620410",
+ appId: "1:576593620410:web:ebc0f4a14c2b490e534183"
 };
 
-// Admin account UID
 const ADMIN_UID = "vNjDjxz1hOXY73DVR7iVuHrfees2";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const loginPanel = document.getElementById("loginPanel");
+let driversData = [];
+let ridesData = [];
+
+const loginCard = document.getElementById("loginCard");
 const dashboard = document.getElementById("dashboard");
-const loginMessage = document.getElementById("loginMessage");
-const message = document.getElementById("message");
-const driversBox = document.getElementById("drivers");
+const messageBox = document.getElementById("message");
 
-document.getElementById("loginBtn").onclick = async () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  loginMessage.textContent = "Signing in...";
-
-  try {
-    const result = await signInWithEmailAndPassword(auth,email,password);
-
-    if (result.user.uid !== ADMIN_UID) {
-      await signOut(auth);
-      loginMessage.textContent = "Access denied. This account is not the YEMBER administrator.";
-      return;
-    }
-
-    showDashboard(result.user);
-  } catch(error) {
-    loginMessage.textContent = "Login error: " + error.message;
-  }
-};
-
-function showDashboard(user) {
-  loginPanel.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-  document.getElementById("adminInfo").textContent =
-    "Administrator verified: " + user.email;
-  loadDrivers();
+function message(text){
+ messageBox.textContent = text;
+ messageBox.style.display = "block";
 }
 
-async function loadDrivers() {
-  driversBox.replaceChildren();
-  message.textContent = "Loading driver applications...";
-
-  try {
-    const snapshot = await getDocs(collection(db,"drivers"));
-
-    if (snapshot.empty) {
-      message.textContent = "No driver applications found yet.";
-      return;
-    }
-
-    message.textContent = snapshot.size + " driver record(s) found.";
-
-    snapshot.forEach((driverDoc) => {
-      const data = driverDoc.data();
-
-      const card = document.createElement("div");
-      card.className = "driver";
-
-      const heading = document.createElement("h3");
-      heading.textContent = data.name || "Unnamed driver";
-
-      const details = document.createElement("p");
-      details.textContent =
-        "Phone: " + (data.phone || "Not provided") +
-        " | Vehicle: " + (data.vehicle || "Not provided");
-
-      const status = document.createElement("p");
-      status.className = "status";
-      status.textContent = "Status: " + (data.status || "pending");
-
-      card.append(heading,details,status);
-
-      const approve = document.createElement("button");
-      approve.textContent = "Approve";
-      approve.onclick = () => changeStatus(driverDoc.id,"approved");
-
-      const reject = document.createElement("button");
-      reject.textContent = "Reject";
-      reject.className = "reject";
-      reject.onclick = () => changeStatus(driverDoc.id,"rejected");
-
-      card.append(approve,reject);
-      driversBox.append(card);
-    });
-
-  } catch(error) {
-    message.textContent =
-      "Could not load applications: " + error.message +
-      "\nFirestore administrator permissions are not configured yet.";
-  }
+function clearMessage(){
+ messageBox.style.display = "none";
 }
 
-async function changeStatus(driverId,newStatus) {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    message.textContent = "Administrator verification failed.";
-    return;
-  }
-
-  if (!confirm("Change this driver's status to " + newStatus + "?")) return;
-
-  try {
-    await updateDoc(doc(db,"drivers",driverId),{
-      status:newStatus
-    });
-
-    message.textContent = "Driver status updated.";
-    loadDrivers();
-  } catch(error) {
-    message.textContent =
-      "Update blocked: " + error.message +
-      "\nWe still need to configure secure Firestore rules.";
-  }
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[c]));
 }
 
-document.getElementById("loadBtn").onclick = loadDrivers;
+function money(value){
+ return Number(value || 0).toLocaleString("en-PK");
+}
 
-document.getElementById("logoutBtn").onclick = async () => {
-  await signOut(auth);
+onAuthStateChanged(auth,user=>{
+ if(!user){
+  loginCard.classList.remove("hidden");
   dashboard.classList.add("hidden");
-  loginPanel.classList.remove("hidden");
-  driversBox.replaceChildren();
-  document.getElementById("password").value = "";
-  loginMessage.textContent = "You have logged out.";
-};
+  return;
+ }
+
+ if(user.uid !== ADMIN_UID){
+  message("Access denied. This account is not an authorized administrator.");
+  signOut(auth);
+  return;
+ }
+
+ loginCard.classList.add("hidden");
+ dashboard.classList.remove("hidden");
+ document.getElementById("adminLabel").textContent = "Administrator";
+ clearMessage();
+ loadDashboard();
+});
+
+document.getElementById("loginForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ clearMessage();
+
+ try{
+  await signInWithEmailAndPassword(
+   auth,
+   document.getElementById("email").value.trim(),
+   document.getElementById("password").value
+  );
+ }catch(error){
+  message("Login error: "+error.message);
+ }
+});
+
+async function loadDashboard(){
+ try{
+  const [driverSnapshot,rideSnapshot] = await Promise.all([
+   getDocs(collection(db,"drivers")),
+   getDocs(collection(db,"rideRequests"))
+  ]);
+
+  driversData = driverSnapshot.docs.map(d=>({id:d.id,...d.data()}));
+  ridesData = rideSnapshot.docs.map(d=>({id:d.id,...d.data()}));
+
+  const pending = driversData.filter(d=>d.status==="pending").length;
+  const approved = driversData.filter(d=>d.status==="approved").length;
+  const active = ridesData.filter(r=>r.status==="accepted" || r.status==="countered").length;
+  const completed = ridesData.filter(r=>r.status==="completed").length;
+
+  document.getElementById("totalDrivers").textContent=driversData.length;
+  document.getElementById("pendingDrivers").textContent=pending;
+  document.getElementById("approvedDrivers").textContent=approved;
+  document.getElementById("totalRides").textContent=ridesData.length;
+  document.getElementById("activeRides").textContent=active;
+  document.getElementById("completedRides").textContent=completed;
+
+  renderDrivers();
+  renderRides();
+  calculateCommission();
+
+  message("Dashboard updated successfully.");
+
+ }catch(error){
+  message("Dashboard error: "+error.message);
+ }
+}
+
+function renderDrivers(){
+ const container=document.getElementById("driverList");
+
+ if(!driversData.length){
+  container.innerHTML="<p>No driver registrations found.</p>";
+  return;
+ }
+
+ container.innerHTML="";
+
+ driversData.forEach(driver=>{
+  const status=driver.status || "unknown";
+  const div=document.createElement("div");
+  div.className="item";
+
+  div.innerHTML=`
+   <h3>${safe(driver.name || "Unnamed Driver")}</h3>
+   <p>Email: ${safe(driver.email || "Not provided")}</p>
+   <p>Phone: ${safe(driver.phone || "Not provided")}</p>
+   <p>Driver ID: ${safe(driver.id)}</p>
+   <p>Status: <span class="status">${safe(status.toUpperCase())}</span></p>
+   <button data-action="approve" data-id="${safe(driver.id)}">Approve Driver</button>
+   <button class="danger" data-action="reject" data-id="${safe(driver.id)}">Reject Driver</button>
+  `;
+
+  container.appendChild(div);
+ });
+}
+
+function renderRides(){
+ const container=document.getElementById("rideList");
+
+ if(!ridesData.length){
+  container.innerHTML="<p>No rides found.</p>";
+  return;
+ }
+
+ const table=document.createElement("div");
+ table.className="table-wrap";
+
+ table.innerHTML=`
+  <table>
+   <thead>
+    <tr>
+     <th>Route</th>
+     <th>Vehicle</th>
+     <th>Driver</th>
+     <th>Fare</th>
+     <th>Status</th>
+     <th>Ride ID</th>
+    </tr>
+   </thead>
+   <tbody>
+    ${ridesData.map(ride=>`
+     <tr>
+      <td>${safe(ride.pickup)} → ${safe(ride.destination)}</td>
+      <td>${safe(ride.vehicle)}</td>
+      <td>${safe(ride.driverName || "Not assigned")}</td>
+      <td>Rs. ${money(ride.agreedFare ?? ride.counterFare ?? ride.fare)}</td>
+      <td>${safe(ride.status)}</td>
+      <td>${safe(ride.id)}</td>
+     </tr>
+    `).join("")}
+   </tbody>
+  </table>
+ `;
+
+ container.innerHTML="";
+ container.appendChild(table);
+}
+
+async function changeDriverStatus(id,status){
+ if(!confirm("Change this driver's status to "+status+"?")) return;
+
+ try{
+  await updateDoc(doc(db,"drivers",id),{status});
+  message("Driver status updated to "+status+".");
+  await loadDashboard();
+ }catch(error){
+  message("Driver update error: "+error.message);
+ }
+}
+
+document.addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-action]");
+ if(!button) return;
+
+ const id=button.dataset.id;
+ const action=button.dataset.action;
+
+ button.disabled=true;
+
+ try{
+  if(action==="approve") await changeDriverStatus(id,"approved");
+  if(action==="reject") await changeDriverStatus(id,"rejected");
+ }finally{
+  button.disabled=false;
+ }
+});
+
+document.querySelectorAll(".tab").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+
+  button.classList.add("active");
+  document.getElementById(button.dataset.tab).classList.add("active");
+ });
+});
+
+function calculateCommission(){
+ const rate=Number(document.getElementById("commissionRate").value);
+
+ if(!Number.isFinite(rate) || rate<0 || rate>100){
+  message("Enter a commission rate between 0 and 100.");
+  return;
+ }
+
+ const completed=ridesData.filter(r=>r.status==="completed");
+
+ const total=completed.reduce((sum,ride)=>{
+  return sum+Number(ride.agreedFare ?? ride.fare ?? 0);
+ },0);
+
+ const commission=total*rate/100;
+
+ document.getElementById("rideValue").textContent="Rs. "+money(total);
+ document.getElementById("commissionValue").textContent="Rs. "+money(commission);
+}
+
+document.getElementById("calculateBtn").addEventListener("click",calculateCommission);
+document.getElementById("refreshBtn").addEventListener("click",loadDashboard);
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+ await signOut(auth);
+});
 </script>
+
 </body>
 </html>
