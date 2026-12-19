@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -116,7 +115,18 @@ hr{border:0;border-top:1px solid #e5ece7;margin:25px 0}
 
 <section id="drivers" class="panel card">
 <h2>Driver Management</h2>
+<div class="grid">
+ <div class="stat"><p>Online Drivers</p><h2 id="onlineDrivers">0</h2></div>
+ <div class="stat"><p>Suspended Drivers</p><h2 id="suspendedDrivers">0</h2></div>
+</div>
+<div class="report-filters">
+ <div><label for="driverSearch">Search drivers</label><input id="driverSearch" type="search" placeholder="Name, email, phone or ID"></div>
+ <div><label for="driverStatusFilter">Filter by status</label><select id="driverStatusFilter" style="width:100%;padding:13px;border:1px solid #ccd8d1;border-radius:8px;margin:7px 0 12px;font-size:15px">
+  <option value="all">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="suspended">Suspended</option>
+ </select></div>
+</div>
 <div id="driverList">Loading drivers...</div>
+<div id="driverHistory" class="card hidden"></div>
 </section>
 
 <section id="rides" class="panel card">
@@ -283,12 +293,13 @@ const dashboard = document.getElementById("dashboard");
 const messageBox = document.getElementById("message");
 
 function message(text){
+ if(!messageBox){ console.error(text); return; }
  messageBox.textContent = text;
  messageBox.style.display = "block";
 }
 
 function clearMessage(){
- messageBox.style.display = "none";
+ if(messageBox) messageBox.style.display = "none";
 }
 
 function safe(value){
@@ -413,10 +424,7 @@ function getFilteredRides(){
  return completed.filter(ride=>{
   const info=getRideReportDate(ride);
 
-  // All Dates includes records even if their date is unavailable.
   if(!from && !to) return true;
-
-  // A custom date filter cannot accurately place an undated ride.
   if(!info.date) return false;
 
   const key=dateKey(info.date);
@@ -528,31 +536,103 @@ async function loadDashboard(){
  }
 }
 
+function driverOnlineState(driver){
+ const candidates=[driver.isOnline,driver.online,driver.availability,driver.driverStatus];
+ for(const value of candidates){
+  if(typeof value==="boolean") return value;
+  if(typeof value==="string"){
+   const v=value.toLowerCase();
+   if(["online","available","active"].includes(v)) return true;
+   if(["offline","unavailable","inactive"].includes(v)) return false;
+  }
+ }
+ return null;
+}
+
+function safeExternalUrl(value){
+ try{
+  const url=new URL(String(value));
+  return ["https:","http:"].includes(url.protocol) ? url.href : "";
+ }catch{return "";}
+}
+
+function renderDriverHistory(driverId){
+ const driver=driversData.find(d=>d.id===driverId);
+ const panel=document.getElementById("driverHistory");
+ if(!panel) return;
+ if(!driver){panel.classList.add("hidden");return;}
+ const matches=ridesData.filter(ride=>{
+  const uid=driver.uid || driver.userUid || driver.authUid || driver.id;
+  return (ride.driverUid && String(ride.driverUid)===String(uid)) ||
+         (ride.driverId && String(ride.driverId)===String(driver.id)) ||
+         (!ride.driverUid && !ride.driverId && driver.name &&
+          String(ride.driverName||"").trim().toLowerCase()===String(driver.name).trim().toLowerCase());
+ });
+ panel.classList.remove("hidden");
+ panel.innerHTML=`<h3>Ride History — ${safe(driver.name||"Driver")}</h3>
+  <button class="secondary" data-action="close-history">Close</button>
+  <p class="muted">${matches.length} matching ride(s). Matching uses driver UID/ID, with exact name fallback only when ride UID/ID is absent.</p>
+  ${matches.length ? `<div class="table-wrap"><table><thead><tr><th>Ride ID</th><th>Route</th><th>Fare</th><th>Status</th></tr></thead><tbody>
+   ${matches.map(r=>`<tr><td>${safe(r.id)}</td><td>${safe(r.pickup||"")} → ${safe(r.destination||"")}</td><td>Rs. ${money(getFare(r))}</td><td>${safe(r.status||"Unknown")}</td></tr>`).join("")}
+  </tbody></table></div>` : "<p>No matching rides found for this driver.</p>"}`;
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 function renderDrivers(){
  const container=document.getElementById("driverList");
+ const search=(document.getElementById("driverSearch")?.value||"").trim().toLowerCase();
+ const filter=document.getElementById("driverStatusFilter")?.value||"all";
+ const onlineCount=driversData.filter(d=>driverOnlineState(d)===true).length;
+ const suspendedCount=driversData.filter(d=>(d.status||"").toLowerCase()==="suspended").length;
+ const onlineCounter=document.getElementById("onlineDrivers");
+ const suspendedCounter=document.getElementById("suspendedDrivers");
+ if(onlineCounter) onlineCounter.textContent=onlineCount;
+ if(suspendedCounter) suspendedCounter.textContent=suspendedCount;
 
- if(!driversData.length){
-  container.innerHTML="<p>No driver registrations found.</p>";
+ const filtered=driversData.filter(d=>{
+  const status=String(d.status||"unknown").toLowerCase();
+  const haystack=[d.name,d.email,d.phone,d.id,d.uid,d.userUid].join(" ").toLowerCase();
+  return (filter==="all"||status===filter) && (!search||haystack.includes(search));
+ });
+ if(!filtered.length){
+  container.innerHTML=driversData.length ? "<p>No drivers match this search/filter.</p>" : "<p>No driver registrations found.</p>";
   return;
  }
-
  container.innerHTML="";
-
- driversData.forEach(driver=>{
-  const status=driver.status || "unknown";
+ filtered.forEach(driver=>{
+  const status=String(driver.status||"unknown").toLowerCase();
+  const online=driverOnlineState(driver);
   const div=document.createElement("div");
   div.className="item";
-
+  const profileFields=Object.entries(driver).filter(([key,value])=>
+   !["id","name","email","phone","status","uid","userUid","authUid"].includes(key) &&
+   value!==null && ["string","number","boolean"].includes(typeof value) &&
+   !/password|token|secret/i.test(key)
+  );
+  const docs=Object.entries(driver).filter(([key,value])=>
+   /document|license|cnic|photo|image|proof/i.test(key) && typeof value==="string" && safeExternalUrl(value)
+  );
+  const statusClass=status==="approved"?"green":status==="pending"?"orange":status==="rejected"||status==="suspended"?"red":"";
   div.innerHTML=`
-   <h3>${safe(driver.name || "Unnamed Driver")}</h3>
-   <p>Email: ${safe(driver.email || "Not provided")}</p>
-   <p>Phone: ${safe(driver.phone || "Not provided")}</p>
-   <p>Driver ID: ${safe(driver.id)}</p>
-   <p>Status: <span class="status">${safe(status.toUpperCase())}</span></p>
-   <button data-action="approve" data-id="${safe(driver.id)}">Approve Driver</button>
-   <button class="danger" data-action="reject" data-id="${safe(driver.id)}">Reject Driver</button>
-  `;
-
+   <h3>${safe(driver.name||"Unnamed Driver")}</h3>
+   <p>Email: ${safe(driver.email||"Not provided")}</p>
+   <p>Phone: ${safe(driver.phone||"Not provided")}</p>
+   <p>Driver document ID: ${safe(driver.id)}</p>
+   <p>Status: <span class="status ${statusClass}">${safe(status.toUpperCase())}</span></p>
+   <p>Availability: <strong>${online===null?"Not supplied":online?"ONLINE":"OFFLINE"}</strong></p>
+   <div class="report-actions">
+    <button data-action="profile" data-id="${safe(driver.id)}">Profile Details</button>
+    <button class="secondary" data-action="history" data-id="${safe(driver.id)}">Ride History</button>
+    ${status!=="approved"?`<button data-action="approve" data-id="${safe(driver.id)}">Approve</button>`:""}
+    ${status!=="rejected"?`<button class="danger" data-action="reject" data-id="${safe(driver.id)}">Reject</button>`:""}
+    ${status!=="suspended"?`<button class="danger" data-action="suspend" data-id="${safe(driver.id)}">Suspend</button>`:`<button data-action="approve" data-id="${safe(driver.id)}">Reinstate</button>`}
+   </div>
+   <div id="profile-${safe(driver.id)}" class="hidden">
+    <hr><h4>Registration Profile</h4>
+    ${profileFields.length?profileFields.map(([k,v])=>`<p><strong>${safe(k.replace(/([A-Z])/g," $1"))}:</strong> ${safe(v)}</p>`).join(""):"<p class='muted'>No additional profile fields are stored in this driver record.</p>"}
+    <h4>Documents</h4>
+    ${docs.length?docs.map(([k,v])=>`<p><a href="${safe(safeExternalUrl(v))}" target="_blank" rel="noopener">Open ${safe(k)}</a></p>`).join(""):"<p class='muted'>No document links detected in this driver record.</p>"}
+   </div>`;
   container.appendChild(div);
  });
 }
@@ -623,6 +703,16 @@ document.addEventListener("click",async event=>{
  try{
   if(action==="approve") await changeDriverStatus(id,"approved");
   if(action==="reject") await changeDriverStatus(id,"rejected");
+  if(action==="suspend") await changeDriverStatus(id,"suspended");
+  if(action==="history") renderDriverHistory(id);
+  if(action==="close-history"){
+   const historyPanel=document.getElementById("driverHistory");
+   if(historyPanel) historyPanel.classList.add("hidden");
+  }
+  if(action==="profile"){
+   const profile=document.getElementById("profile-"+CSS.escape(id));
+   if(profile) profile.classList.toggle("hidden");
+  }
  }finally{
   button.disabled=false;
  }
@@ -1112,6 +1202,8 @@ document.getElementById("commissionList").addEventListener("click",async event=>
 document.getElementById("calculateBtn").addEventListener("click",calculateCommission);
 document.getElementById("commissionRate").addEventListener("change",calculateCommission);
 document.getElementById("refreshBtn").addEventListener("click",loadDashboard);
+document.getElementById("driverSearch")?.addEventListener("input",renderDrivers);
+document.getElementById("driverStatusFilter")?.addEventListener("change",renderDrivers);
 
 document.getElementById("applyReportBtn").addEventListener("click",applyReportFilter);
 
