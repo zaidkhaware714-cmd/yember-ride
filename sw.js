@@ -1,5 +1,4 @@
-const CACHE_NAME = "yember-shell-v1";
-
+const CACHE_NAME = "yember-shell-v2";
 const APP_FILES = [
   "./",
   "./index.html",
