@@ -5,7 +5,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#092c24">
+
 <title>YEMBER | Kashmir Rides</title>
+
+<meta name="description" content="YEMBER — Your Journey. Your Fare. Your Choice. Local rides in Muzaffarabad, Azad Kashmir.">
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./yember-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./yember-icon.svg">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YEMBER">
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -366,6 +378,15 @@ EXPLORE THE PLATFORM →
 <p>© 2026 YEMBER. Kashmir Rides.</p>
 <a href="admin.html">Admin Login</a>
 </footer>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("YEMBER service worker:", error));
+  });
+}
+</script>
 
 </body>
 </html>
