@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "YEMBER - Kashmir Rides",
+  "short_name": "YEMBER",
+  "description": "Your Journey. Your Fare. Your Choice.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#092c24",
+  "theme_color": "#092c24",
+  "icons": [
+    {
+      "src": "./yember-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
