@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#103d32">
 <title>YEMBER | Admin Control Centre</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f2f5f3;color:#18352d}
@@ -54,7 +54,6 @@ hr{border:0;border-top:1px solid #e5ece7;margin:25px 0}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -66,7 +65,6 @@ hr{border:0;border-top:1px solid #e5ece7;margin:25px 0}
 </header>
 
 <main>
-
 <div id="message"></div>
 
 <section id="loginCard" class="card">
@@ -84,7 +82,6 @@ hr{border:0;border-top:1px solid #e5ece7;margin:25px 0}
 <div class="card">
 <h2>YEMBER Overview</h2>
 <p class="muted">Operational information from your Firebase database.</p>
-
 <div class="grid">
 <div class="stat"><p>Total Drivers</p><h2 id="totalDrivers">0</h2></div>
 <div class="stat"><p>Pending Drivers</p><h2 id="pendingDrivers">0</h2></div>
@@ -93,7 +90,6 @@ hr{border:0;border-top:1px solid #e5ece7;margin:25px 0}
 <div class="stat"><p>Active Rides</p><h2 id="activeRides">0</h2></div>
 <div class="stat"><p>Completed Rides</p><h2 id="completedRides">0</h2></div>
 </div>
-
 <br>
 <button class="secondary" id="refreshBtn">Refresh Dashboard</button>
 <button class="danger" id="logoutBtn">Logout</button>
@@ -105,6 +101,7 @@ hr{border:0;border-top:1px solid #e5ece7;margin:25px 0}
 <button class="tab" data-tab="rides">All Rides</button>
 <button class="tab" data-tab="revenue">Revenue</button>
 <button class="tab" data-tab="earnings">Driver Earnings</button>
+<button class="tab" data-tab="earlyAccess">Early Access</button>
 </div>
 
 <section id="overview" class="panel active card">
@@ -116,14 +113,24 @@ hr{border:0;border-top:1px solid #e5ece7;margin:25px 0}
 <section id="drivers" class="panel card">
 <h2>Driver Management</h2>
 <div class="grid">
- <div class="stat"><p>Online Drivers</p><h2 id="onlineDrivers">0</h2></div>
- <div class="stat"><p>Suspended Drivers</p><h2 id="suspendedDrivers">0</h2></div>
+<div class="stat"><p>Online Drivers</p><h2 id="onlineDrivers">0</h2></div>
+<div class="stat"><p>Suspended Drivers</p><h2 id="suspendedDrivers">0</h2></div>
 </div>
 <div class="report-filters">
- <div><label for="driverSearch">Search drivers</label><input id="driverSearch" type="search" placeholder="Name, email, phone or ID"></div>
- <div><label for="driverStatusFilter">Filter by status</label><select id="driverStatusFilter" style="width:100%;padding:13px;border:1px solid #ccd8d1;border-radius:8px;margin:7px 0 12px;font-size:15px">
-  <option value="all">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="suspended">Suspended</option>
- </select></div>
+<div>
+<label for="driverSearch">Search drivers</label>
+<input id="driverSearch" type="search" placeholder="Name, email, phone or ID">
+</div>
+<div>
+<label for="driverStatusFilter">Filter by status</label>
+<select id="driverStatusFilter" style="width:100%;padding:13px;border:1px solid #ccd8d1;border-radius:8px;margin:7px 0 12px;font-size:15px">
+<option value="all">All statuses</option>
+<option value="pending">Pending</option>
+<option value="approved">Approved</option>
+<option value="rejected">Rejected</option>
+<option value="suspended">Suspended</option>
+</select>
+</div>
 </div>
 <div id="driverList">Loading drivers...</div>
 <div id="driverHistory" class="card hidden"></div>
@@ -137,115 +144,80 @@ hr{border:0;border-top:1px solid #e5ece7;margin:25px 0}
 <section id="revenue" class="panel card">
 <h2>Commission Report</h2>
 <p class="muted">Commission records are calculated from completed rides.</p>
-
 <div class="grid">
-<div class="stat">
-<p>Completed Ride Value</p>
-<h2 id="rideValue">Rs. 0</h2>
+<div class="stat"><p>Completed Ride Value</p><h2 id="rideValue">Rs. 0</h2></div>
+<div class="stat"><p>Total Estimated Commission</p><h2 id="commissionValue">Rs. 0</h2></div>
+<div class="stat"><p>Commission Paid</p><h2 id="paidCommission">Rs. 0</h2></div>
+<div class="stat"><p>Commission Outstanding</p><h2 id="pendingCommission">Rs. 0</h2></div>
 </div>
-<div class="stat">
-<p>Total Estimated Commission</p>
-<h2 id="commissionValue">Rs. 0</h2>
-</div>
-<div class="stat">
-<p>Commission Paid</p>
-<h2 id="paidCommission">Rs. 0</h2>
-</div>
-<div class="stat">
-<p>Commission Outstanding</p>
-<h2 id="pendingCommission">Rs. 0</h2>
-</div>
-</div>
-
 <br>
 <label>Commission percentage</label>
 <input type="number" id="commissionRate" min="0" max="100" value="10">
 <p class="muted">This rate is used for unpaid commission estimates. Changing it does not change previously recorded payments.</p>
 <button id="calculateBtn">Recalculate Commission</button>
-
 <hr>
-
 <h2>Individual Commission Records</h2>
 <p class="muted">Each completed ride appears below. Mark a commission as paid only after you have actually received it.</p>
-
 <div id="commissionList">Loading commission records...</div>
 </section>
 
 <section id="earnings" class="panel card">
 <h2>Driver Earnings & Financial Reports</h2>
 <p class="muted">Filter completed rides by date and export financial reports.</p>
-
 <div class="card">
 <h3>Report Date Filter</h3>
-
 <div class="report-filters">
-<div>
-<label for="reportFrom">Start date</label>
-<input type="date" id="reportFrom">
+<div><label for="reportFrom">Start date</label><input type="date" id="reportFrom"></div>
+<div><label for="reportTo">End date</label><input type="date" id="reportTo"></div>
 </div>
-<div>
-<label for="reportTo">End date</label>
-<input type="date" id="reportTo">
-</div>
-</div>
-
 <div class="report-actions">
 <button id="applyReportBtn">Apply Date Filter</button>
 <button class="secondary" id="thisMonthBtn">This Month</button>
 <button class="secondary" id="allDatesBtn">All Dates</button>
 </div>
-
 <p class="muted" id="reportPeriodLabel">Showing all completed rides.</p>
 <p class="muted" id="undatedCount"></p>
 </div>
 
 <h2>Financial Summary</h2>
-
 <div class="grid">
-<div class="stat">
-<p>Total Completed Fares</p>
-<h2 id="earningsFare">Rs. 0</h2>
+<div class="stat"><p>Total Completed Fares</p><h2 id="earningsFare">Rs. 0</h2></div>
+<div class="stat"><p>YEMBER Commission</p><h2 id="earningsCommission">Rs. 0</h2></div>
+<div class="stat"><p>Total Driver Earnings</p><h2 id="earningsDrivers">Rs. 0</h2></div>
+<div class="stat"><p>Completed Rides</p><h2 id="earningsRideCount">0</h2></div>
 </div>
-<div class="stat">
-<p>YEMBER Commission</p>
-<h2 id="earningsCommission">Rs. 0</h2>
-</div>
-<div class="stat">
-<p>Total Driver Earnings</p>
-<h2 id="earningsDrivers">Rs. 0</h2>
-</div>
-<div class="stat">
-<p>Completed Rides</p>
-<h2 id="earningsRideCount">0</h2>
-</div>
-</div>
-
 <hr>
-
 <h2>Driver-wise Earnings</h2>
 <p class="muted">Each driver's completed fares, commission, net earnings and ride count for the selected period.</p>
 <div id="driverEarningsList">Loading driver earnings...</div>
-
 <hr>
-
 <h2>Monthly Financial Summary</h2>
 <p class="muted">Financial totals grouped by calendar month.</p>
 <div id="monthlySummaryList">Loading monthly summary...</div>
-
 <hr>
-
 <h2>Download Financial Reports</h2>
 <p class="muted">CSV files can be opened in Microsoft Excel or Google Sheets.</p>
-
 <div class="report-actions">
 <button id="exportRidesBtn">Download Ride Records CSV</button>
 <button id="exportDriversBtn">Download Driver Earnings CSV</button>
 <button id="exportMonthlyBtn">Download Monthly Summary CSV</button>
 </div>
+<p class="report-note">Reports use completed rides only. These are calculated financial records, not proof of driver payouts or money transfers.</p>
+</section>
 
-<p class="report-note">
-Reports use completed rides only. These are calculated financial records, not proof of driver payouts or money transfers.
-</p>
+<section id="earlyAccess" class="panel card">
+<h2>YEMBER Early Access Applications</h2>
+<p class="muted">People interested in joining YEMBER before the official launch.</p>
+<div class="grid">
+<div class="stat"><p>Total Applications</p><h2 id="earlyTotal">0</h2></div>
+<div class="stat"><p>Interested Drivers</p><h2 id="earlyDrivers">0</h2></div>
+<div class="stat"><p>Interested Passengers</p><h2 id="earlyPassengers">0</h2></div>
+<div class="stat"><p>Interested in Both</p><h2 id="earlyBoth">0</h2></div>
+</div>
+<br>
+<button class="secondary" id="refreshEarlyBtn">Refresh Applications</button>
+<div id="earlyAccessList">Loading applications...</div>
+<p class="report-note">Early Access applications are expressions of interest. They do not create driver accounts, approve drivers or confirm ride bookings.</p>
 </section>
 
 </section>
@@ -255,218 +227,151 @@ Reports use completed rides only. These are calculated financial records, not pr
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
- getAuth,
- signInWithEmailAndPassword,
- signOut,
- onAuthStateChanged
+ getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
- getFirestore,
- collection,
- getDocs,
- doc,
- updateDoc
+ getFirestore,collection,getDocs,doc,updateDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
- apiKey: "AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
- authDomain: "yember-f44d6.firebaseapp.com",
- projectId: "yember-f44d6",
- storageBucket: "yember-f44d6.firebasestorage.app",
- messagingSenderId: "576593620410",
- appId: "1:576593620410:web:ebc0f4a14c2b490e534183"
+ apiKey:"AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
+ authDomain:"yember-f44d6.firebaseapp.com",
+ projectId:"yember-f44d6",
+ storageBucket:"yember-f44d6.firebasestorage.app",
+ messagingSenderId:"576593620410",
+ appId:"1:576593620410:web:ebc0f4a14c2b490e534183"
 };
 
-const ADMIN_UID = "vNjDjxz1hOXY73DVR7iVuHrfees2";
+const ADMIN_UID="vNjDjxz1hOXY73DVR7iVuHrfees2";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+let driversData=[];
+let ridesData=[];
+let reportRides=[];
+let earlyAccessData=[];
 
-let driversData = [];
-let ridesData = [];
-let reportRides = [];
-
-const loginCard = document.getElementById("loginCard");
-const dashboard = document.getElementById("dashboard");
-const messageBox = document.getElementById("message");
+const loginCard=document.getElementById("loginCard");
+const dashboard=document.getElementById("dashboard");
+const messageBox=document.getElementById("message");
 
 function message(text){
- if(!messageBox){ console.error(text); return; }
- messageBox.textContent = text;
- messageBox.style.display = "block";
+ if(!messageBox){console.error(text);return;}
+ messageBox.textContent=text;
+ messageBox.style.display="block";
 }
-
 function clearMessage(){
- if(messageBox) messageBox.style.display = "none";
+ if(messageBox)messageBox.style.display="none";
 }
-
 function safe(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
+ return String(value??"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
  }[c]));
 }
-
 function money(value){
- return Number(value || 0).toLocaleString("en-PK",{
-  maximumFractionDigits:2
- });
+ return Number(value||0).toLocaleString("en-PK",{maximumFractionDigits:2});
 }
-
 function getFare(ride){
- return Number(ride.agreedFare ?? ride.counterFare ?? ride.fare ?? 0);
+ return Number(ride.agreedFare??ride.counterFare??ride.fare??0);
 }
-
 function getRate(){
  const rate=Number(document.getElementById("commissionRate").value);
- if(!Number.isFinite(rate) || rate<0 || rate>100){
+ if(!Number.isFinite(rate)||rate<0||rate>100){
   throw new Error("Enter a commission rate between 0 and 100.");
  }
  return rate;
 }
-
 function getRideCommission(ride,rate){
- if(ride.commissionStatus==="paid"){
-  return Number(ride.commissionAmount || 0);
- }
+ if(ride.commissionStatus==="paid")return Number(ride.commissionAmount||0);
  return getFare(ride)*rate/100;
 }
 
 /* DATE HANDLING */
 
 function parseRideDate(value){
- if(value===null || value===undefined || value==="") return null;
-
+ if(value===null||value===undefined||value==="")return null;
  try{
-  if(value && typeof value.toDate==="function"){
+  if(value&&typeof value.toDate==="function"){
    const date=value.toDate();
-   return Number.isNaN(date.getTime()) ? null : date;
+   return Number.isNaN(date.getTime())?null:date;
   }
-
-  if(typeof value==="object" && typeof value.seconds==="number"){
+  if(typeof value==="object"&&typeof value.seconds==="number"){
    const date=new Date(value.seconds*1000);
-   return Number.isNaN(date.getTime()) ? null : date;
+   return Number.isNaN(date.getTime())?null:date;
   }
-
   if(typeof value==="number"){
-   const date=new Date(value<1000000000000 ? value*1000 : value);
-   return Number.isNaN(date.getTime()) ? null : date;
+   const date=new Date(value<1000000000000?value*1000:value);
+   return Number.isNaN(date.getTime())?null:date;
   }
-
   if(typeof value==="string"){
    const date=new Date(value);
-   return Number.isNaN(date.getTime()) ? null : date;
+   return Number.isNaN(date.getTime())?null:date;
   }
- }catch(error){
-  return null;
- }
-
+ }catch(error){return null;}
  return null;
 }
-
 function getRideReportDate(ride){
- const completionFields=[
-  "completedAt",
-  "completedAtMs",
-  "completedAtTimestamp",
-  "finishedAt",
-  "completedOn"
- ];
-
+ const completionFields=["completedAt","completedAtMs","completedAtTimestamp","finishedAt","completedOn"];
  for(const field of completionFields){
   const date=parseRideDate(ride[field]);
-  if(date) return {date,source:"Completion date"};
+  if(date)return {date,source:"Completion date"};
  }
-
- const fallbackFields=[
-  "createdAt",
-  "requestedAt",
-  "updatedAt",
-  "timestamp"
- ];
-
+ const fallbackFields=["createdAt","requestedAt","updatedAt","timestamp"];
  for(const field of fallbackFields){
   const date=parseRideDate(ride[field]);
-  if(date) return {date,source:"Fallback: "+field};
+  if(date)return {date,source:"Fallback: "+field};
  }
-
  return {date:null,source:"Date unavailable"};
 }
-
 function dateKey(date){
- const year=date.getFullYear();
- const month=String(date.getMonth()+1).padStart(2,"0");
- const day=String(date.getDate()).padStart(2,"0");
- return `${year}-${month}-${day}`;
+ return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
 }
-
 function monthKey(date){
  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
 }
-
 function monthLabel(key){
  const [year,month]=key.split("-");
- return new Date(Number(year),Number(month)-1,1)
-  .toLocaleDateString("en-PK",{month:"long",year:"numeric"});
+ return new Date(Number(year),Number(month)-1,1).toLocaleDateString("en-PK",{month:"long",year:"numeric"});
 }
-
 function getFilteredRides(){
  const from=document.getElementById("reportFrom").value;
  const to=document.getElementById("reportTo").value;
-
- if(from && to && from>to){
-  throw new Error("Start date cannot be later than end date.");
- }
-
+ if(from&&to&&from>to)throw new Error("Start date cannot be later than end date.");
  const completed=ridesData.filter(r=>r.status==="completed");
-
  return completed.filter(ride=>{
   const info=getRideReportDate(ride);
-
-  if(!from && !to) return true;
-  if(!info.date) return false;
-
+  if(!from&&!to)return true;
+  if(!info.date)return false;
   const key=dateKey(info.date);
-
-  if(from && key<from) return false;
-  if(to && key>to) return false;
-
+  if(from&&key<from)return false;
+  if(to&&key>to)return false;
   return true;
  });
 }
-
 function applyReportFilter(){
  try{
   reportRides=getFilteredRides();
-
   const from=document.getElementById("reportFrom").value;
   const to=document.getElementById("reportTo").value;
-
   let label="Showing all completed rides.";
-
-  if(from && to) label=`Showing rides from ${from} to ${to}.`;
-  else if(from) label=`Showing rides from ${from} onward.`;
-  else if(to) label=`Showing rides up to ${to}.`;
-
+  if(from&&to)label=`Showing rides from ${from} to ${to}.`;
+  else if(from)label=`Showing rides from ${from} onward.`;
+  else if(to)label=`Showing rides up to ${to}.`;
   document.getElementById("reportPeriodLabel").textContent=label;
-
   const completed=ridesData.filter(r=>r.status==="completed");
   const undated=completed.filter(r=>!getRideReportDate(r).date).length;
-
-  document.getElementById("undatedCount").textContent=
-   undated
-    ? `${undated} completed ride(s) have no usable date. They are excluded when a date filter is applied.`
-    : "All completed rides have a usable report date.";
-
+  document.getElementById("undatedCount").textContent=undated
+   ?`${undated} completed ride(s) have no usable date. They are excluded when a date filter is applied.`
+   :"All completed rides have a usable report date.";
   const rate=getRate();
   renderDriverEarnings(rate);
   renderMonthlySummary(rate);
-
- }catch(error){
-  message(error.message);
- }
+ }catch(error){message(error.message);}
 }
+
+/* AUTHENTICATION */
 
 onAuthStateChanged(auth,user=>{
  if(!user){
@@ -474,16 +379,14 @@ onAuthStateChanged(auth,user=>{
   dashboard.classList.add("hidden");
   return;
  }
-
- if(user.uid !== ADMIN_UID){
+ if(user.uid!==ADMIN_UID){
   message("Access denied. This account is not an authorized administrator.");
   signOut(auth);
   return;
  }
-
  loginCard.classList.add("hidden");
  dashboard.classList.remove("hidden");
- document.getElementById("adminLabel").textContent = "Administrator";
+ document.getElementById("adminLabel").textContent="Administrator";
  clearMessage();
  loadDashboard();
 });
@@ -491,32 +394,29 @@ onAuthStateChanged(auth,user=>{
 document.getElementById("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();
  clearMessage();
-
  try{
-  await signInWithEmailAndPassword(
-   auth,
-   document.getElementById("email").value.trim(),
-   document.getElementById("password").value
-  );
- }catch(error){
-  message("Login error: "+error.message);
- }
+  await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);
+ }catch(error){message("Login error: "+error.message);}
 });
+
+/* LOAD DASHBOARD DATA */
 
 async function loadDashboard(){
  try{
-  const [driverSnapshot,rideSnapshot] = await Promise.all([
+  const [driverSnapshot,rideSnapshot,earlySnapshot]=await Promise.all([
    getDocs(collection(db,"drivers")),
-   getDocs(collection(db,"rideRequests"))
+   getDocs(collection(db,"rideRequests")),
+   getDocs(collection(db,"earlyAccess"))
   ]);
 
-  driversData = driverSnapshot.docs.map(d=>({id:d.id,...d.data()}));
-  ridesData = rideSnapshot.docs.map(d=>({id:d.id,...d.data()}));
+  driversData=driverSnapshot.docs.map(d=>({id:d.id,...d.data()}));
+  ridesData=rideSnapshot.docs.map(d=>({id:d.id,...d.data()}));
+  earlyAccessData=earlySnapshot.docs.map(d=>({id:d.id,...d.data()}));
 
-  const pending = driversData.filter(d=>d.status==="pending").length;
-  const approved = driversData.filter(d=>d.status==="approved").length;
-  const active = ridesData.filter(r=>r.status==="accepted" || r.status==="countered").length;
-  const completed = ridesData.filter(r=>r.status==="completed").length;
+  const pending=driversData.filter(d=>d.status==="pending").length;
+  const approved=driversData.filter(d=>d.status==="approved").length;
+  const active=ridesData.filter(r=>r.status==="accepted"||r.status==="countered").length;
+  const completed=ridesData.filter(r=>r.status==="completed").length;
 
   document.getElementById("totalDrivers").textContent=driversData.length;
   document.getElementById("pendingDrivers").textContent=pending;
@@ -527,57 +427,100 @@ async function loadDashboard(){
 
   renderDrivers();
   renderRides();
+  renderEarlyAccess();
   calculateCommission();
-
   message("Dashboard updated successfully.");
-
  }catch(error){
   message("Dashboard error: "+error.message);
  }
 }
 
+/* EARLY ACCESS APPLICATIONS */
+
+function renderEarlyAccess(){
+ const container=document.getElementById("earlyAccessList");
+ const total=earlyAccessData.length;
+ const drivers=earlyAccessData.filter(a=>a.interest==="Driver").length;
+ const passengers=earlyAccessData.filter(a=>a.interest==="Passenger").length;
+ const both=earlyAccessData.filter(a=>a.interest==="Both").length;
+
+ document.getElementById("earlyTotal").textContent=total;
+ document.getElementById("earlyDrivers").textContent=drivers;
+ document.getElementById("earlyPassengers").textContent=passengers;
+ document.getElementById("earlyBoth").textContent=both;
+
+ if(!total){
+  container.innerHTML="<p>No early access applications received yet.</p>";
+  return;
+ }
+
+ const sorted=[...earlyAccessData].sort((a,b)=>{
+  const dateA=a.createdAt?.toDate?.()?.getTime?.()||0;
+  const dateB=b.createdAt?.toDate?.()?.getTime?.()||0;
+  return dateB-dateA;
+ });
+
+ container.innerHTML=sorted.map(application=>{
+  let submitted="Date unavailable";
+  if(application.createdAt?.toDate){
+   submitted=application.createdAt.toDate().toLocaleString("en-PK");
+  }
+  return `
+   <div class="item">
+    <h3>${safe(application.name||"Unnamed applicant")}</h3>
+    <p><strong>Mobile / WhatsApp:</strong> ${safe(application.phone||"Not provided")}</p>
+    <p><strong>Area:</strong> ${safe(application.area||"Not provided")}</p>
+    <p><strong>Interest:</strong> ${safe(application.interest||"Not specified")}</p>
+    <p><strong>Vehicle:</strong> ${safe(application.vehicle||"Not applicable")}</p>
+    <p><strong>Suggestions:</strong> ${safe(application.suggestion||"No suggestion")}</p>
+    <p><strong>Contact consent:</strong> ${application.contactConsent===true?"Yes":"No"}</p>
+    <p><strong>Submitted:</strong> ${safe(submitted)}</p>
+    <p class="muted">Application ID: ${safe(application.id)}</p>
+   </div>
+  `;
+ }).join("");
+}
+
+/* DRIVER MANAGEMENT */
+
 function driverOnlineState(driver){
  const candidates=[driver.isOnline,driver.online,driver.availability,driver.driverStatus];
  for(const value of candidates){
-  if(typeof value==="boolean") return value;
+  if(typeof value==="boolean")return value;
   if(typeof value==="string"){
    const v=value.toLowerCase();
-   if(["online","available","active"].includes(v)) return true;
-   if(["offline","unavailable","inactive"].includes(v)) return false;
+   if(["online","available","active"].includes(v))return true;
+   if(["offline","unavailable","inactive"].includes(v))return false;
   }
  }
  return null;
 }
-
 function safeExternalUrl(value){
  try{
   const url=new URL(String(value));
-  return ["https:","http:"].includes(url.protocol) ? url.href : "";
+  return ["https:","http:"].includes(url.protocol)?url.href:"";
  }catch{return "";}
 }
-
 function renderDriverHistory(driverId){
  const driver=driversData.find(d=>d.id===driverId);
  const panel=document.getElementById("driverHistory");
- if(!panel) return;
+ if(!panel)return;
  if(!driver){panel.classList.add("hidden");return;}
  const matches=ridesData.filter(ride=>{
-  const uid=driver.uid || driver.userUid || driver.authUid || driver.id;
-  return (ride.driverUid && String(ride.driverUid)===String(uid)) ||
-         (ride.driverId && String(ride.driverId)===String(driver.id)) ||
-         (!ride.driverUid && !ride.driverId && driver.name &&
-          String(ride.driverName||"").trim().toLowerCase()===String(driver.name).trim().toLowerCase());
+  const uid=driver.uid||driver.userUid||driver.authUid||driver.id;
+  return (ride.driverUid&&String(ride.driverUid)===String(uid))||
+   (ride.driverId&&String(ride.driverId)===String(driver.id))||
+   (!ride.driverUid&&!ride.driverId&&driver.name&&String(ride.driverName||"").trim().toLowerCase()===String(driver.name).trim().toLowerCase());
  });
  panel.classList.remove("hidden");
  panel.innerHTML=`<h3>Ride History — ${safe(driver.name||"Driver")}</h3>
-  <button class="secondary" data-action="close-history">Close</button>
-  <p class="muted">${matches.length} matching ride(s). Matching uses driver UID/ID, with exact name fallback only when ride UID/ID is absent.</p>
-  ${matches.length ? `<div class="table-wrap"><table><thead><tr><th>Ride ID</th><th>Route</th><th>Fare</th><th>Status</th></tr></thead><tbody>
-   ${matches.map(r=>`<tr><td>${safe(r.id)}</td><td>${safe(r.pickup||"")} → ${safe(r.destination||"")}</td><td>Rs. ${money(getFare(r))}</td><td>${safe(r.status||"Unknown")}</td></tr>`).join("")}
-  </tbody></table></div>` : "<p>No matching rides found for this driver.</p>"}`;
+ <button class="secondary" data-action="close-history">Close</button>
+ <p class="muted">${matches.length} matching ride(s). Matching uses driver UID/ID, with exact name fallback only when ride UID/ID is absent.</p>
+ ${matches.length?`<div class="table-wrap"><table><thead><tr><th>Ride ID</th><th>Route</th><th>Fare</th><th>Status</th></tr></thead><tbody>
+ ${matches.map(r=>`<tr><td>${safe(r.id)}</td><td>${safe(r.pickup||"")} → ${safe(r.destination||"")}</td><td>Rs. ${money(getFare(r))}</td><td>${safe(r.status||"Unknown")}</td></tr>`).join("")}
+ </tbody></table></div>`:"<p>No matching rides found for this driver.</p>"}`;
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
-
 function renderDrivers(){
  const container=document.getElementById("driverList");
  const search=(document.getElementById("driverSearch")?.value||"").trim().toLowerCase();
@@ -586,16 +529,16 @@ function renderDrivers(){
  const suspendedCount=driversData.filter(d=>(d.status||"").toLowerCase()==="suspended").length;
  const onlineCounter=document.getElementById("onlineDrivers");
  const suspendedCounter=document.getElementById("suspendedDrivers");
- if(onlineCounter) onlineCounter.textContent=onlineCount;
- if(suspendedCounter) suspendedCounter.textContent=suspendedCount;
+ if(onlineCounter)onlineCounter.textContent=onlineCount;
+ if(suspendedCounter)suspendedCounter.textContent=suspendedCount;
 
  const filtered=driversData.filter(d=>{
   const status=String(d.status||"unknown").toLowerCase();
   const haystack=[d.name,d.email,d.phone,d.id,d.uid,d.userUid].join(" ").toLowerCase();
-  return (filter==="all"||status===filter) && (!search||haystack.includes(search));
+  return(filter==="all"||status===filter)&&(!search||haystack.includes(search));
  });
  if(!filtered.length){
-  container.innerHTML=driversData.length ? "<p>No drivers match this search/filter.</p>" : "<p>No driver registrations found.</p>";
+  container.innerHTML=driversData.length?"<p>No drivers match this search/filter.</p>":"<p>No driver registrations found.</p>";
   return;
  }
  container.innerHTML="";
@@ -605,12 +548,12 @@ function renderDrivers(){
   const div=document.createElement("div");
   div.className="item";
   const profileFields=Object.entries(driver).filter(([key,value])=>
-   !["id","name","email","phone","status","uid","userUid","authUid"].includes(key) &&
-   value!==null && ["string","number","boolean"].includes(typeof value) &&
+   !["id","name","email","phone","status","uid","userUid","authUid"].includes(key)&&
+   value!==null&&["string","number","boolean"].includes(typeof value)&&
    !/password|token|secret/i.test(key)
   );
   const docs=Object.entries(driver).filter(([key,value])=>
-   /document|license|cnic|photo|image|proof/i.test(key) && typeof value==="string" && safeExternalUrl(value)
+   /document|license|cnic|photo|image|proof/i.test(key)&&typeof value==="string"&&safeExternalUrl(value)
   );
   const statusClass=status==="approved"?"green":status==="pending"?"orange":status==="rejected"||status==="suspended"?"red":"";
   div.innerHTML=`
@@ -636,237 +579,132 @@ function renderDrivers(){
   container.appendChild(div);
  });
 }
-
 function renderRides(){
  const container=document.getElementById("rideList");
-
- if(!ridesData.length){
-  container.innerHTML="<p>No rides found.</p>";
-  return;
- }
-
+ if(!ridesData.length){container.innerHTML="<p>No rides found.</p>";return;}
  const table=document.createElement("div");
  table.className="table-wrap";
-
- table.innerHTML=`
-  <table>
-   <thead>
-    <tr>
-     <th>Route</th>
-     <th>Vehicle</th>
-     <th>Driver</th>
-     <th>Fare</th>
-     <th>Status</th>
-     <th>Ride ID</th>
-    </tr>
-   </thead>
-   <tbody>
-    ${ridesData.map(ride=>`
-     <tr>
-      <td>${safe(ride.pickup)} → ${safe(ride.destination)}</td>
-      <td>${safe(ride.vehicle)}</td>
-      <td>${safe(ride.driverName || "Not assigned")}</td>
-      <td>Rs. ${money(getFare(ride))}</td>
-      <td>${safe(ride.status)}</td>
-      <td>${safe(ride.id)}</td>
-     </tr>
-    `).join("")}
-   </tbody>
-  </table>
- `;
-
+ table.innerHTML=`<table><thead><tr><th>Route</th><th>Vehicle</th><th>Driver</th><th>Fare</th><th>Status</th><th>Ride ID</th></tr></thead><tbody>
+ ${ridesData.map(ride=>`<tr><td>${safe(ride.pickup)} → ${safe(ride.destination)}</td><td>${safe(ride.vehicle)}</td><td>${safe(ride.driverName||"Not assigned")}</td><td>Rs. ${money(getFare(ride))}</td><td>${safe(ride.status)}</td><td>${safe(ride.id)}</td></tr>`).join("")}
+ </tbody></table>`;
  container.innerHTML="";
  container.appendChild(table);
 }
-
 async function changeDriverStatus(id,status){
- if(!confirm("Change this driver's status to "+status+"?")) return;
-
+ if(!confirm("Change this driver's status to "+status+"?"))return;
  try{
   await updateDoc(doc(db,"drivers",id),{status});
   message("Driver status updated to "+status+".");
   await loadDashboard();
- }catch(error){
-  message("Driver update error: "+error.message);
- }
+ }catch(error){message("Driver update error: "+error.message);}
 }
-
 document.addEventListener("click",async event=>{
  const button=event.target.closest("button[data-action]");
- if(!button) return;
-
+ if(!button)return;
  const id=button.dataset.id;
  const action=button.dataset.action;
-
  button.disabled=true;
-
  try{
-  if(action==="approve") await changeDriverStatus(id,"approved");
-  if(action==="reject") await changeDriverStatus(id,"rejected");
-  if(action==="suspend") await changeDriverStatus(id,"suspended");
-  if(action==="history") renderDriverHistory(id);
+  if(action==="approve")await changeDriverStatus(id,"approved");
+  if(action==="reject")await changeDriverStatus(id,"rejected");
+  if(action==="suspend")await changeDriverStatus(id,"suspended");
+  if(action==="history")renderDriverHistory(id);
   if(action==="close-history"){
    const historyPanel=document.getElementById("driverHistory");
-   if(historyPanel) historyPanel.classList.add("hidden");
+   if(historyPanel)historyPanel.classList.add("hidden");
   }
   if(action==="profile"){
    const profile=document.getElementById("profile-"+CSS.escape(id));
-   if(profile) profile.classList.toggle("hidden");
+   if(profile)profile.classList.toggle("hidden");
   }
- }finally{
-  button.disabled=false;
- }
+ }finally{button.disabled=false;}
 });
+
+/* TAB SWITCHING */
 
 document.querySelectorAll(".tab").forEach(button=>{
  button.addEventListener("click",()=>{
   document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
-
   button.classList.add("active");
   document.getElementById(button.dataset.tab).classList.add("active");
  });
 });
 
+/* COMMISSION */
+
 function calculateCommission(){
  try{
   const rate=getRate();
   const completed=ridesData.filter(r=>r.status==="completed");
-
   const total=completed.reduce((sum,ride)=>sum+getFare(ride),0);
-
   let paid=0;
   let outstanding=0;
-
   completed.forEach(ride=>{
-   if(ride.commissionStatus==="paid"){
-    paid+=getRideCommission(ride,rate);
-   }else{
-    outstanding+=getRideCommission(ride,rate);
-   }
+   if(ride.commissionStatus==="paid")paid+=getRideCommission(ride,rate);
+   else outstanding+=getRideCommission(ride,rate);
   });
-
   document.getElementById("rideValue").textContent="Rs. "+money(total);
   document.getElementById("commissionValue").textContent="Rs. "+money(paid+outstanding);
   document.getElementById("paidCommission").textContent="Rs. "+money(paid);
   document.getElementById("pendingCommission").textContent="Rs. "+money(outstanding);
-
   renderCommissionRecords(rate);
   applyReportFilter();
-
- }catch(error){
-  message(error.message);
- }
+ }catch(error){message(error.message);}
 }
-
 function renderCommissionRecords(rate){
  const container=document.getElementById("commissionList");
  const completed=ridesData.filter(r=>r.status==="completed");
-
- if(!completed.length){
-  container.innerHTML="<p>No completed rides available for commission records.</p>";
-  return;
- }
-
+ if(!completed.length){container.innerHTML="<p>No completed rides available for commission records.</p>";return;}
  const table=document.createElement("div");
  table.className="table-wrap";
-
- table.innerHTML=`
-  <table>
-   <thead>
-    <tr>
-     <th>Driver</th>
-     <th>Ride ID</th>
-     <th>Fare</th>
-     <th>Commission</th>
-     <th>Driver Amount</th>
-     <th>Payment Status</th>
-     <th>Action</th>
-    </tr>
-   </thead>
-   <tbody>
-    ${completed.map(ride=>{
-     const fare=getFare(ride);
-     const isPaid=ride.commissionStatus==="paid";
-     const commission=getRideCommission(ride,rate);
-     const usedRate=isPaid
-      ? Number(ride.commissionRate ?? rate)
-      : rate;
-     const driverAmount=fare-commission;
-
-     return `
-      <tr>
-       <td>${safe(ride.driverName || "Not assigned")}</td>
-       <td>${safe(ride.id)}</td>
-       <td>Rs. ${money(fare)}</td>
-       <td>Rs. ${money(commission)} (${money(usedRate)}%)</td>
-       <td>Rs. ${money(driverAmount)}</td>
-       <td class="${isPaid?'green':'orange'}">
-        ${isPaid?'PAID':'PENDING'}
-       </td>
-       <td>
-        ${isPaid
-         ? '<span class="green">Recorded</span>'
-         : `<button data-payment-id="${safe(ride.id)}">Mark as Paid</button>`
-        }
-       </td>
-      </tr>
-     `;
-    }).join("")}
-   </tbody>
-  </table>
- `;
-
+ table.innerHTML=`<table><thead><tr><th>Driver</th><th>Ride ID</th><th>Fare</th><th>Commission</th><th>Driver Amount</th><th>Payment Status</th><th>Action</th></tr></thead><tbody>
+ ${completed.map(ride=>{
+  const fare=getFare(ride);
+  const isPaid=ride.commissionStatus==="paid";
+  const commission=getRideCommission(ride,rate);
+  const usedRate=isPaid?Number(ride.commissionRate??rate):rate;
+  const driverAmount=fare-commission;
+  return `<tr>
+   <td>${safe(ride.driverName||"Not assigned")}</td>
+   <td>${safe(ride.id)}</td>
+   <td>Rs. ${money(fare)}</td>
+   <td>Rs. ${money(commission)} (${money(usedRate)}%)</td>
+   <td>Rs. ${money(driverAmount)}</td>
+   <td class="${isPaid?'green':'orange'}">${isPaid?'PAID':'PENDING'}</td>
+   <td>${isPaid?'<span class="green">Recorded</span>':`<button data-payment-id="${safe(ride.id)}">Mark as Paid</button>`}</td>
+  </tr>`;
+ }).join("")}
+ </tbody></table>`;
  container.innerHTML="";
  container.appendChild(table);
 }
-
 function getDriverStats(list,rate){
  const driverMap=new Map();
-
  list.forEach(ride=>{
   const fare=getFare(ride);
   const commission=getRideCommission(ride,rate);
   const driverAmount=fare-commission;
-
-  const driverKey=ride.driverUid
-   ? "uid:"+ride.driverUid
-   : "name:"+(ride.driverName || "Unassigned");
-
+  const driverKey=ride.driverUid?"uid:"+ride.driverUid:"name:"+(ride.driverName||"Unassigned");
   if(!driverMap.has(driverKey)){
    driverMap.set(driverKey,{
-    name:ride.driverName || "Unassigned",
-    uid:ride.driverUid || "",
-    rides:0,
-    fare:0,
-    commission:0,
-    earnings:0,
-    paidCommission:0,
-    outstandingCommission:0
+    name:ride.driverName||"Unassigned",uid:ride.driverUid||"",
+    rides:0,fare:0,commission:0,earnings:0,paidCommission:0,outstandingCommission:0
    });
   }
-
   const driver=driverMap.get(driverKey);
-
   driver.rides++;
   driver.fare+=fare;
   driver.commission+=commission;
   driver.earnings+=driverAmount;
-
-  if(ride.commissionStatus==="paid"){
-   driver.paidCommission+=commission;
-  }else{
-   driver.outstandingCommission+=commission;
-  }
+  if(ride.commissionStatus==="paid")driver.paidCommission+=commission;
+  else driver.outstandingCommission+=commission;
  });
-
  return Array.from(driverMap.values()).sort((a,b)=>b.earnings-a.earnings);
 }
-
 function renderDriverEarnings(rate){
  const container=document.getElementById("driverEarningsList");
  const completed=reportRides;
-
  if(!completed.length){
   document.getElementById("earningsFare").textContent="Rs. 0";
   document.getElementById("earningsCommission").textContent="Rs. 0";
@@ -875,124 +713,50 @@ function renderDriverEarnings(rate){
   container.innerHTML="<p>No completed rides match this date range.</p>";
   return;
  }
-
  const totalFare=completed.reduce((sum,r)=>sum+getFare(r),0);
  const totalCommission=completed.reduce((sum,r)=>sum+getRideCommission(r,rate),0);
  const totalDriverEarnings=totalFare-totalCommission;
-
  document.getElementById("earningsFare").textContent="Rs. "+money(totalFare);
  document.getElementById("earningsCommission").textContent="Rs. "+money(totalCommission);
  document.getElementById("earningsDrivers").textContent="Rs. "+money(totalDriverEarnings);
  document.getElementById("earningsRideCount").textContent=completed.length;
-
  const drivers=getDriverStats(completed,rate);
-
  const table=document.createElement("div");
  table.className="table-wrap";
-
- table.innerHTML=`
-  <table>
-   <thead>
-    <tr>
-     <th>Driver</th>
-     <th>Completed Rides</th>
-     <th>Total Fares</th>
-     <th>Commission</th>
-     <th>Driver Earnings</th>
-     <th>Commission Paid</th>
-     <th>Commission Outstanding</th>
-    </tr>
-   </thead>
-   <tbody>
-    ${drivers.map(driver=>`
-     <tr>
-      <td>
-       <strong>${safe(driver.name)}</strong>
-       ${driver.uid
-        ? `<br><span class="muted">ID: ${safe(driver.uid)}</span>`
-        : '<br><span class="muted">Driver UID unavailable</span>'
-       }
-      </td>
-      <td>${driver.rides}</td>
-      <td>Rs. ${money(driver.fare)}</td>
-      <td>Rs. ${money(driver.commission)}</td>
-      <td class="green"><strong>Rs. ${money(driver.earnings)}</strong></td>
-      <td>Rs. ${money(driver.paidCommission)}</td>
-      <td class="orange">Rs. ${money(driver.outstandingCommission)}</td>
-     </tr>
-    `).join("")}
-   </tbody>
-  </table>
- `;
-
+ table.innerHTML=`<table><thead><tr><th>Driver</th><th>Completed Rides</th><th>Total Fares</th><th>Commission</th><th>Driver Earnings</th><th>Commission Paid</th><th>Commission Outstanding</th></tr></thead><tbody>
+ ${drivers.map(driver=>`<tr>
+ <td><strong>${safe(driver.name)}</strong>${driver.uid?`<br><span class="muted">ID: ${safe(driver.uid)}</span>`:'<br><span class="muted">Driver UID unavailable</span>'}</td>
+ <td>${driver.rides}</td><td>Rs. ${money(driver.fare)}</td><td>Rs. ${money(driver.commission)}</td>
+ <td class="green"><strong>Rs. ${money(driver.earnings)}</strong></td>
+ <td>Rs. ${money(driver.paidCommission)}</td><td class="orange">Rs. ${money(driver.outstandingCommission)}</td>
+ </tr>`).join("")}
+ </tbody></table>`;
  container.innerHTML="";
  container.appendChild(table);
 }
-
 function renderMonthlySummary(rate){
  const container=document.getElementById("monthlySummaryList");
  const monthly=new Map();
-
  reportRides.forEach(ride=>{
   const info=getRideReportDate(ride);
-  if(!info.date) return;
-
+  if(!info.date)return;
   const key=monthKey(info.date);
-
-  if(!monthly.has(key)){
-   monthly.set(key,{
-    rides:0,
-    fare:0,
-    commission:0,
-    driverEarnings:0
-   });
-  }
-
+  if(!monthly.has(key))monthly.set(key,{rides:0,fare:0,commission:0,driverEarnings:0});
   const item=monthly.get(key);
   const fare=getFare(ride);
   const commission=getRideCommission(ride,rate);
-
   item.rides++;
   item.fare+=fare;
   item.commission+=commission;
   item.driverEarnings+=fare-commission;
  });
-
  const rows=Array.from(monthly.entries()).sort((a,b)=>b[0].localeCompare(a[0]));
-
- if(!rows.length){
-  container.innerHTML="<p>No dated completed rides available for monthly reporting.</p>";
-  return;
- }
-
+ if(!rows.length){container.innerHTML="<p>No dated completed rides available for monthly reporting.</p>";return;}
  const table=document.createElement("div");
  table.className="table-wrap";
-
- table.innerHTML=`
-  <table>
-   <thead>
-    <tr>
-     <th>Month</th>
-     <th>Completed Rides</th>
-     <th>Total Fares</th>
-     <th>YEMBER Commission</th>
-     <th>Driver Earnings</th>
-    </tr>
-   </thead>
-   <tbody>
-    ${rows.map(([key,item])=>`
-     <tr>
-      <td>${safe(monthLabel(key))}</td>
-      <td>${item.rides}</td>
-      <td>Rs. ${money(item.fare)}</td>
-      <td>Rs. ${money(item.commission)}</td>
-      <td class="green">Rs. ${money(item.driverEarnings)}</td>
-     </tr>
-    `).join("")}
-   </tbody>
-  </table>
- `;
-
+ table.innerHTML=`<table><thead><tr><th>Month</th><th>Completed Rides</th><th>Total Fares</th><th>YEMBER Commission</th><th>Driver Earnings</th></tr></thead><tbody>
+ ${rows.map(([key,item])=>`<tr><td>${safe(monthLabel(key))}</td><td>${item.rides}</td><td>Rs. ${money(item.fare)}</td><td>Rs. ${money(item.commission)}</td><td class="green">Rs. ${money(item.driverEarnings)}</td></tr>`).join("")}
+ </tbody></table>`;
  container.innerHTML="";
  container.appendChild(table);
 }
@@ -1000,188 +764,78 @@ function renderMonthlySummary(rate){
 /* CSV EXPORTS */
 
 function csvCell(value){
- const text=String(value ?? "");
+ const text=String(value??"");
  return '"'+text.replace(/"/g,'""')+'"';
 }
-
 function downloadCSV(filename,headers,rows){
- const csv=[
-  headers.map(csvCell).join(","),
-  ...rows.map(row=>row.map(csvCell).join(","))
- ].join("\r\n");
-
- const blob=new Blob(["\uFEFF"+csv],{
-  type:"text/csv;charset=utf-8;"
- });
-
+ const csv=[headers.map(csvCell).join(","),...rows.map(row=>row.map(csvCell).join(","))].join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
-
  link.href=url;
  link.download=filename;
  document.body.appendChild(link);
  link.click();
  link.remove();
-
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-
 function reportFilename(prefix){
  const from=document.getElementById("reportFrom").value;
  const to=document.getElementById("reportTo").value;
-
- const period=from || to
-  ? (from || "start")+"-to-"+(to || "end")
-  : "all-dates";
-
+ const period=from||to?(from||"start")+"-to-"+(to||"end"):"all-dates";
  return "YEMBER-"+prefix+"-"+period+".csv";
 }
-
 function exportRideRecords(){
  const rate=getRate();
-
  const rows=reportRides.map(ride=>{
   const info=getRideReportDate(ride);
   const fare=getFare(ride);
   const commission=getRideCommission(ride,rate);
-
-  return [
-   ride.id,
-   ride.driverName || "Unassigned",
-   ride.driverUid || "",
-   ride.pickup || "",
-   ride.destination || "",
-   ride.vehicle || "",
-   info.date ? dateKey(info.date) : "",
-   info.source,
-   fare.toFixed(2),
-   commission.toFixed(2),
-   (fare-commission).toFixed(2),
-   ride.commissionStatus==="paid" ? "Paid" : "Outstanding"
-  ];
+  return [ride.id,ride.driverName||"Unassigned",ride.driverUid||"",ride.pickup||"",ride.destination||"",ride.vehicle||"",info.date?dateKey(info.date):"",info.source,fare.toFixed(2),commission.toFixed(2),(fare-commission).toFixed(2),ride.commissionStatus==="paid"?"Paid":"Outstanding"];
  });
-
- downloadCSV(
-  reportFilename("ride-records"),
-  [
-   "Ride ID","Driver","Driver UID","Pickup","Destination",
-   "Vehicle","Report Date","Date Source","Fare",
-   "Commission","Driver Earnings","Commission Status"
-  ],
-  rows
- );
+ downloadCSV(reportFilename("ride-records"),["Ride ID","Driver","Driver UID","Pickup","Destination","Vehicle","Report Date","Date Source","Fare","Commission","Driver Earnings","Commission Status"],rows);
 }
-
 function exportDriverSummary(){
  const rate=getRate();
  const drivers=getDriverStats(reportRides,rate);
-
- const rows=drivers.map(driver=>[
-  driver.name,
-  driver.uid,
-  driver.rides,
-  driver.fare.toFixed(2),
-  driver.commission.toFixed(2),
-  driver.earnings.toFixed(2),
-  driver.paidCommission.toFixed(2),
-  driver.outstandingCommission.toFixed(2)
- ]);
-
- downloadCSV(
-  reportFilename("driver-earnings"),
-  [
-   "Driver","Driver UID","Completed Rides","Total Fares",
-   "Commission","Driver Earnings","Commission Paid",
-   "Commission Outstanding"
-  ],
-  rows
- );
+ const rows=drivers.map(driver=>[driver.name,driver.uid,driver.rides,driver.fare.toFixed(2),driver.commission.toFixed(2),driver.earnings.toFixed(2),driver.paidCommission.toFixed(2),driver.outstandingCommission.toFixed(2)]);
+ downloadCSV(reportFilename("driver-earnings"),["Driver","Driver UID","Completed Rides","Total Fares","Commission","Driver Earnings","Commission Paid","Commission Outstanding"],rows);
 }
-
 function exportMonthlySummary(){
  const rate=getRate();
  const monthly=new Map();
-
  reportRides.forEach(ride=>{
   const info=getRideReportDate(ride);
-  if(!info.date) return;
-
+  if(!info.date)return;
   const key=monthKey(info.date);
-
-  if(!monthly.has(key)){
-   monthly.set(key,{
-    rides:0,
-    fare:0,
-    commission:0,
-    earnings:0
-   });
-  }
-
+  if(!monthly.has(key))monthly.set(key,{rides:0,fare:0,commission:0,earnings:0});
   const item=monthly.get(key);
   const fare=getFare(ride);
   const commission=getRideCommission(ride,rate);
-
   item.rides++;
   item.fare+=fare;
   item.commission+=commission;
   item.earnings+=fare-commission;
  });
-
- const rows=Array.from(monthly.entries())
-  .sort((a,b)=>a[0].localeCompare(b[0]))
-  .map(([key,item])=>[
-   monthLabel(key),
-   item.rides,
-   item.fare.toFixed(2),
-   item.commission.toFixed(2),
-   item.earnings.toFixed(2)
-  ]);
-
- downloadCSV(
-  reportFilename("monthly-summary"),
-  [
-   "Month","Completed Rides","Total Fares",
-   "YEMBER Commission","Driver Earnings"
-  ],
-  rows
- );
+ const rows=Array.from(monthly.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(([key,item])=>[monthLabel(key),item.rides,item.fare.toFixed(2),item.commission.toFixed(2),item.earnings.toFixed(2)]);
+ downloadCSV(reportFilename("monthly-summary"),["Month","Completed Rides","Total Fares","YEMBER Commission","Driver Earnings"],rows);
 }
+
+/* MARK COMMISSION AS PAID */
 
 document.getElementById("commissionList").addEventListener("click",async event=>{
  const button=event.target.closest("button[data-payment-id]");
- if(!button) return;
-
+ if(!button)return;
  const id=button.dataset.paymentId;
  const ride=ridesData.find(r=>r.id===id);
-
- if(!ride || ride.status!=="completed"){
-  message("This completed ride could not be found.");
-  return;
- }
-
- if(ride.commissionStatus==="paid"){
-  message("This commission is already recorded as paid.");
-  return;
- }
-
+ if(!ride||ride.status!=="completed"){message("This completed ride could not be found.");return;}
+ if(ride.commissionStatus==="paid"){message("This commission is already recorded as paid.");return;}
  let rate;
- try{
-  rate=getRate();
- }catch(error){
-  message(error.message);
-  return;
- }
-
+ try{rate=getRate();}catch(error){message(error.message);return;}
  const fare=getFare(ride);
  const commission=Number((fare*rate/100).toFixed(2));
-
- if(!confirm(
-  "Confirm that you have received Rs. "+money(commission)+
-  " commission for this ride?"
- )) return;
-
+ if(!confirm("Confirm that you have received Rs. "+money(commission)+" commission for this ride?"))return;
  button.disabled=true;
-
  try{
   await updateDoc(doc(db,"rideRequests",id),{
    commissionStatus:"paid",
@@ -1189,56 +843,48 @@ document.getElementById("commissionList").addEventListener("click",async event=>
    commissionAmount:commission,
    commissionMarkedPaidAt:Date.now()
   });
-
   message("Commission payment recorded successfully.");
   await loadDashboard();
-
  }catch(error){
   message("Payment record error: "+error.message);
   button.disabled=false;
  }
 });
 
+/* EVENT LISTENERS */
+
 document.getElementById("calculateBtn").addEventListener("click",calculateCommission);
 document.getElementById("commissionRate").addEventListener("change",calculateCommission);
 document.getElementById("refreshBtn").addEventListener("click",loadDashboard);
+document.getElementById("refreshEarlyBtn").addEventListener("click",loadDashboard);
 document.getElementById("driverSearch")?.addEventListener("input",renderDrivers);
 document.getElementById("driverStatusFilter")?.addEventListener("change",renderDrivers);
-
 document.getElementById("applyReportBtn").addEventListener("click",applyReportFilter);
 
 document.getElementById("thisMonthBtn").addEventListener("click",()=>{
  const now=new Date();
  const first=new Date(now.getFullYear(),now.getMonth(),1);
-
  document.getElementById("reportFrom").value=dateKey(first);
  document.getElementById("reportTo").value=dateKey(now);
-
  applyReportFilter();
 });
-
 document.getElementById("allDatesBtn").addEventListener("click",()=>{
  document.getElementById("reportFrom").value="";
  document.getElementById("reportTo").value="";
  applyReportFilter();
 });
-
 document.getElementById("exportRidesBtn").addEventListener("click",()=>{
  try{exportRideRecords();}catch(error){message(error.message);}
 });
-
 document.getElementById("exportDriversBtn").addEventListener("click",()=>{
  try{exportDriverSummary();}catch(error){message(error.message);}
 });
-
 document.getElementById("exportMonthlyBtn").addEventListener("click",()=>{
  try{exportMonthlySummary();}catch(error){message(error.message);}
 });
-
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
  await signOut(auth);
 });
 </script>
-
 </body>
 </html>
