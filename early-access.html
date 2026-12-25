@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092c24">
+<title>YEMBER | Early Access</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f6f3;color:#18392d}
+header{background:#092c24;color:white;padding:23px 7%}
+.logo{font-size:29px;font-weight:900;letter-spacing:3px}
+.logo small{display:block;color:#b6cfc1;font-size:10px;letter-spacing:5px;margin-top:4px}
+main{max-width:620px;margin:35px auto;padding:15px}
+.panel{background:white;padding:28px;border-radius:14px;box-shadow:0 5px 22px #0000000c}
+.tag{color:#32865a;font-size:12px;font-weight:bold;letter-spacing:2px}
+h1{font-size:30px;margin:12px 0}
+.description{color:#718078;line-height:1.7;margin-bottom:24px}
+label{display:block;font-size:14px;font-weight:bold;margin:16px 0 7px}
+input,select,textarea{
+width:100%;padding:14px;border:1px solid #d4dfd8;
+border-radius:8px;font-size:15px;font-family:inherit;background:white
+}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #8dd7a8}
+button{
+width:100%;padding:16px;margin-top:22px;background:#103d32;
+color:white;border:0;border-radius:8px;font-size:15px;
+font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+#message{display:none;padding:14px;margin-top:17px;border-radius:8px;line-height:1.5}
+.success{display:block!important;background:#e4f5e9;color:#17633c}
+.error{display:block!important;background:#fceaea;color:#9b2525}
+.note{margin-top:17px;padding:13px;background:#edf5ef;border-radius:8px;color:#526d5e;font-size:13px;line-height:1.6}
+footer{text-align:center;padding:25px;color:#809087;font-size:12px}
+@media(max-width:500px){.panel{padding:21px}h1{font-size:26px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">YEMBER<small>KASHMIR RIDES</small></div>
+</header>
+
+<main>
+<section class="panel">
+
+<div class="tag">MUZAFFARABAD · AZAD KASHMIR</div>
+<h1>Be Among the First!</h1>
+
+<p class="description">
+Join the YEMBER community. Register your interest as a
+driver, passenger, or both. We'll contact you when our
+early access programme opens.
+</p>
+
+<form id="earlyAccessForm">
+
+<label for="name">Full Name *</label>
+<input id="name" maxlength="80" required
+placeholder="Enter your full name" autocomplete="name">
+
+<label for="phone">WhatsApp / Mobile Number *</label>
+<input id="phone" type="tel" maxlength="20" required
+placeholder="03XX XXXXXXX" autocomplete="tel">
+
+<label for="area">Your Area *</label>
+<input id="area" maxlength="100" required
+placeholder="e.g. Muzaffarabad, Chatter, Ambore">
+
+<label for="interest">I am interested as *</label>
+<select id="interest" required>
+<option value="">Select your interest</option>
+<option value="Driver">Driver</option>
+<option value="Passenger">Passenger</option>
+<option value="Both">Both Driver and Passenger</option>
+</select>
+
+<div id="vehicleSection" hidden>
+<label for="vehicle">Vehicle Type</label>
+<select id="vehicle">
+<option value="">Select vehicle</option>
+<option value="Bike">Bike</option>
+<option value="Rickshaw">Rickshaw</option>
+<option value="Car">Car</option>
+</select>
+</div>
+
+<label for="suggestion">Suggestions or Message (Optional)</label>
+<textarea id="suggestion" maxlength="500"
+placeholder="Tell us what you would like to see in YEMBER..."></textarea>
+
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:normal;line-height:1.5">
+<input id="consent" type="checkbox" required
+style="width:18px;height:18px;flex-shrink:0;margin:1px 0 0">
+I agree that YEMBER may contact me about early access and launch updates.
+</label>
+
+<button id="submitBtn" type="submit">
+JOIN THE YEMBER COMMUNITY →
+</button>
+
+</form>
+
+<div id="message" role="status" aria-live="polite"></div>
+
+<div class="note">
+<strong>Early access registration only.</strong><br>
+No registration fee, no account creation and no promise
+of immediate rides. This form only records your interest.
+</div>
+
+</section>
+</main>
+
+<footer>
+© 2026 YEMBER · Your Journey. Your Fare. Your Choice.
+</footer>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {getAuth,signInAnonymously}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {getFirestore,collection,addDoc,serverTimestamp}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
+ authDomain: "yember-f44d6.firebaseapp.com",
+ projectId: "yember-f44d6",
+ storageBucket: "yember-f44d6.firebasestorage.app",
+ messagingSenderId: "576593620410",
+ appId: "1:576593620410:web:ebc0f4a14c2b490e534183"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const form = document.getElementById("earlyAccessForm");
+const button = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+const interest = document.getElementById("interest");
+const vehicle = document.getElementById("vehicle");
+const vehicleSection = document.getElementById("vehicleSection");
+
+interest.addEventListener("change",()=>{
+ const needsVehicle = ["Driver","Both"].includes(interest.value);
+ vehicleSection.hidden = !needsVehicle;
+ vehicle.required = needsVehicle;
+ if(!needsVehicle) vehicle.value = "";
+});
+
+function showMessage(text,type){
+ message.textContent = text;
+ message.className = type;
+}
+
+form.addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ const name = document.getElementById("name").value.trim();
+ const phone = document.getElementById("phone").value.trim();
+ const area = document.getElementById("area").value.trim();
+ const suggestion = document.getElementById("suggestion").value.trim();
+ const selectedInterest = interest.value;
+
+ if(!/^[+0-9()\-\s]{7,20}$/.test(phone)){
+  showMessage("Please enter a valid mobile number.","error");
+  return;
+ }
+
+ if(!name || !area || !selectedInterest){
+  showMessage("Please complete all required fields.","error");
+  return;
+ }
+
+ if(["Driver","Both"].includes(selectedInterest) && !vehicle.value){
+  showMessage("Please select your vehicle type.","error");
+  return;
+ }
+
+ button.disabled = true;
+ button.textContent = "Submitting...";
+
+ try{
+  if(!auth.currentUser){
+   await signInAnonymously(auth);
+  }
+
+  await addDoc(collection(db,"earlyAccess"),{
+   name,
+   phone,
+   area,
+   interest:selectedInterest,
+   vehicle:vehicle.value || "Not applicable",
+   suggestion,
+   contactConsent:true,
+   status:"new",
+   createdAt:serverTimestamp()
+  });
+
+  form.reset();
+  vehicleSection.hidden = true;
+  vehicle.required = false;
+
+  showMessage(
+   "Thank you for joining YEMBER! Your interest has been registered. We'll contact you when early access opens. 💚",
+   "success"
+  );
+
+  button.textContent = "REGISTRATION RECEIVED";
+
+ }catch(error){
+  console.error("YEMBER early access error:",error);
+  showMessage(
+   "We couldn't submit your registration. Please try again later.",
+   "error"
+  );
+  button.disabled = false;
+  button.textContent = "JOIN THE YEMBER COMMUNITY →";
+ }
+});
+</script>
+
+</body>
+</html>
