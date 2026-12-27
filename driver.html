@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#103d32">
 <title>YEMBER | Driver Dashboard</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#18352d}
@@ -24,16 +25,28 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .hidden{display:none}
 .status{font-weight:bold;color:#167044}
 .counter{color:#a05a00;font-weight:bold}
-.notification{background:#e2f4e8;border:1px solid #9ac9a9;padding:14px;border-radius:9px;margin-bottom:15px;color:#103d32;font-weight:bold}
+.notification{
+background:#e2f4e8;
+border:1px solid #9ac9a9;
+padding:14px;
+border-radius:9px;
+margin-bottom:15px;
+color:#103d32;
+font-weight:bold;
+}
 .live-indicator{color:#167044;font-weight:bold}
 </style>
 </head>
+
 <body>
+
 <header>
 <h2>YEMBER | Driver Dashboard</h2>
 <p>Driver Partner Portal</p>
 </header>
+
 <div class="container">
+
 <div class="card" id="loginCard">
 <h2>Driver Login</h2>
 <input id="email" type="email" placeholder="Email address">
@@ -41,7 +54,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button id="loginBtn">Login</button>
 <p id="loginMessage" class="small"></p>
 </div>
+
 <div id="dashboard" class="hidden">
+
 <div class="card">
 <h2 id="welcome">Welcome</h2>
 <p class="status">Approved Driver</p>
@@ -49,28 +64,42 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button class="secondary" id="refreshBtn">Refresh Rides</button>
 <button class="danger" id="logoutBtn">Logout</button>
 </div>
+
 <div id="notificationArea"></div>
+
 <div class="card">
 <h2>Available Rides</h2>
 <p class="small">New passenger requests appear automatically. Accept the passenger's fare or send a counter-offer.</p>
 <div id="availableRides">Connecting to ride requests...</div>
 </div>
+
 <div class="card">
 <h2>My Rides</h2>
 <div id="myRides">Loading...</div>
 </div>
+
 </div>
 </div>
+
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
 import {
-getFirestore, doc, getDoc, collection, query, where, updateDoc,
-serverTimestamp, onSnapshot, runTransaction
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+getAuth, signInWithEmailAndPassword, signOut
+}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+getFirestore, doc, getDoc, collection,
+query, where, updateDoc, serverTimestamp,
+onSnapshot
+}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-apiKey: "AIzaSyAyS8r7gHSv14AsCGUAyfqj9il-nm7RH4",
+apiKey: "AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
 authDomain: "yember-f44d6.firebaseapp.com",
 projectId: "yember-f44d6",
 storageBucket: "yember-f44d6.firebasestorage.app",
@@ -87,10 +116,13 @@ let currentDriver = null;
 let locationWatch = null;
 let locationRideId = null;
 let lastLocationUpdate = 0;
+
 let unsubscribeAvailable = null;
 let unsubscribeOwn = null;
 let firstAvailableSnapshot = true;
+
 const notifiedRides = new Set();
+
 const $ = id => document.getElementById(id);
 
 $("loginBtn").addEventListener("click", login);
@@ -98,150 +130,282 @@ $("refreshBtn").addEventListener("click", loadRides);
 $("logoutBtn").addEventListener("click", logout);
 
 async function login(){
+
 const email = $("email").value.trim();
 const password = $("password").value;
+
 $("loginMessage").textContent = "Signing in...";
+
 try{
+
 if("Notification" in window && Notification.permission === "default"){
-try{ await Notification.requestPermission(); }
-catch(error){ console.log("Notification permission unavailable:",error); }
+try{
+await Notification.requestPermission();
+}catch(error){
+console.log("Notification permission unavailable:",error);
 }
+}
+
 const result = await signInWithEmailAndPassword(auth,email,password);
+
 currentUser = result.user;
+
 const driverSnap = await getDoc(doc(db,"drivers",currentUser.uid));
-if(!driverSnap.exists()) throw new Error("Driver profile not found.");
+
+if(!driverSnap.exists()){
+throw new Error("Driver profile not found.");
+}
+
 currentDriver = driverSnap.data();
+
 if(currentDriver.status !== "approved"){
 await signOut(auth);
 currentUser = null;
 currentDriver = null;
 throw new Error("Your driver application is not approved yet.");
 }
+
 $("loginCard").classList.add("hidden");
 $("dashboard").classList.remove("hidden");
+
 $("welcome").textContent = "Welcome, " + currentDriver.name;
+
 firstAvailableSnapshot = true;
 startRideListeners();
+
 }catch(error){
 $("loginMessage").textContent = error.message;
 }
+
 }
 
 async function logout(){
+
 stopRideListeners();
 stopLiveLocation();
+
 await signOut(auth);
+
 currentUser = null;
 currentDriver = null;
+
 $("dashboard").classList.add("hidden");
 $("loginCard").classList.remove("hidden");
 $("loginMessage").textContent = "You have logged out.";
+
 }
 
 function stopRideListeners(){
-if(unsubscribeAvailable){ unsubscribeAvailable(); unsubscribeAvailable = null; }
-if(unsubscribeOwn){ unsubscribeOwn(); unsubscribeOwn = null; }
+
+if(unsubscribeAvailable){
+unsubscribeAvailable();
+unsubscribeAvailable = null;
+}
+
+if(unsubscribeOwn){
+unsubscribeOwn();
+unsubscribeOwn = null;
+}
+
 }
 
 function startRideListeners(){
+
 stopRideListeners();
+
 $("connectionStatus").textContent = "Connecting to live ride updates...";
-const availableQuery = query(collection(db,"rideRequests"),where("status","==","requested"));
-unsubscribeAvailable = onSnapshot(availableQuery,snapshot=>{
+
+const availableQuery = query(
+collection(db,"rideRequests"),
+where("status","==","requested")
+);
+
+unsubscribeAvailable = onSnapshot(
+availableQuery,
+
+snapshot=>{
+
 $("connectionStatus").textContent = "● Live ride updates connected";
+
 snapshot.docChanges().forEach(change=>{
+
 if(change.type === "added" && !firstAvailableSnapshot){
+
 const id = change.doc.id;
+
 if(!notifiedRides.has(id)){
 notifiedRides.add(id);
 notifyNewRide(change.doc.data(),id);
 }
+
 }
-});
-firstAvailableSnapshot = false;
-renderAvailableRides(snapshot);
-},error=>{
-$("connectionStatus").textContent = "Live updates error: " + error.message;
-$("availableRides").textContent = "Could not receive ride updates.";
+
 });
 
-const ownQuery = query(collection(db,"rideRequests"),where("driverUid","==",currentUser.uid));
-unsubscribeOwn = onSnapshot(ownQuery,snapshot=>{
+firstAvailableSnapshot = false;
+
+renderAvailableRides(snapshot);
+
+},
+
+error=>{
+
+$("connectionStatus").textContent = "Live updates error: " + error.message;
+$("availableRides").textContent = "Could not receive ride updates.";
+
+}
+
+);
+
+const ownQuery = query(
+collection(db,"rideRequests"),
+where("driverUid","==",currentUser.uid)
+);
+
+unsubscribeOwn = onSnapshot(
+ownQuery,
+snapshot=>{
 renderMyRides(snapshot);
-},error=>{
+},
+error=>{
 $("myRides").textContent = "Could not load your rides: " + error.message;
-});
+}
+);
+
 }
 
 function loadRides(){
+
 if(!currentUser) return;
-if(!unsubscribeAvailable || !unsubscribeOwn) startRideListeners();
-else $("connectionStatus").textContent = "● Live ride updates connected";
+
+if(!unsubscribeAvailable || !unsubscribeOwn){
+startRideListeners();
+}else{
+$("connectionStatus").textContent = "● Live ride updates connected";
+}
+
 }
 
 function notifyNewRide(ride,id){
-const message = "New ride request: " + (ride.pickup || "Pickup") + " → " +
-(ride.destination || "Destination") + " | Rs. " + Number(ride.fare || 0).toLocaleString();
+
+const message =
+"New ride request: " +
+(ride.pickup || "Pickup") +
+" → " +
+(ride.destination || "Destination") +
+" | Rs. " +
+Number(ride.fare || 0).toLocaleString();
+
 $("notificationArea").innerHTML = "";
+
 const banner = document.createElement("div");
 banner.className = "notification";
 banner.textContent = "🔔 " + message;
+
 $("notificationArea").appendChild(banner);
+
 if("Notification" in window && Notification.permission === "granted"){
+
 try{
-const notification = new Notification("New YEMBER Ride!",{body:message,tag:"yember-ride-"+id});
-notification.onclick = ()=>{ window.focus(); notification.close(); };
-}catch(error){ console.log("Browser notification failed:",error); }
+
+const notification = new Notification("New YEMBER Ride!",{
+body:message,
+tag:"yember-ride-"+id
+});
+
+notification.onclick = ()=>{
+window.focus();
+notification.close();
+};
+
+}catch(error){
+console.log("Browser notification failed:",error);
 }
+
+}
+
 }
 
 function renderAvailableRides(snapshot){
+
 if(snapshot.empty){
 $("availableRides").innerHTML = "<p>No available rides right now.</p>";
 return;
 }
+
 $("availableRides").innerHTML = "";
+
 snapshot.forEach(rideDoc=>{
+
 const ride = rideDoc.data();
 const id = rideDoc.id;
+
 const card = document.createElement("div");
 card.className = "ride";
+
 card.innerHTML = `
 <h3>${escapeHTML(ride.pickup)} → ${escapeHTML(ride.destination)}</h3>
 <p>Vehicle: ${escapeHTML(ride.vehicle)}</p>
 <p>Passenger Offer: <strong>Rs. ${Number(ride.fare).toLocaleString()}</strong></p>
-<button data-action="accept" data-id="${id}">Accept Rs. ${Number(ride.fare).toLocaleString()}</button>
-<input type="number" min="1" step="1" id="counter-${id}" placeholder="Enter your counter-offer (Rs.)">
-<button class="secondary" data-action="counter" data-id="${id}">Send Counter-offer</button>
+
+<button data-action="accept" data-id="${id}">
+Accept Rs. ${Number(ride.fare).toLocaleString()}
+</button>
+
+<input type="number" min="1" step="1"
+id="counter-${id}" placeholder="Enter your counter-offer (Rs.)">
+
+<button class="secondary" data-action="counter" data-id="${id}">
+Send Counter-offer
+</button>
 `;
+
 $("availableRides").appendChild(card);
+
 });
+
 }
 
 function renderMyRides(snapshot){
+
 const assigned = [];
+
 snapshot.forEach(rideDoc=>{
+
 const ride = rideDoc.data();
-if(ride.status === "accepted" || ride.status === "countered") assigned.push({id:rideDoc.id,data:ride});
+
+if(ride.status === "accepted" || ride.status === "countered"){
+assigned.push({id:rideDoc.id,data:ride});
+}
+
 });
+
 if(assigned.length === 0){
 $("myRides").innerHTML = "<p>You have no active or pending rides.</p>";
 return;
 }
+
 $("myRides").innerHTML = "";
+
 assigned.forEach(item=>{
+
 const ride = item.data;
 const id = item.id;
+
 const card = document.createElement("div");
 card.className = "ride";
+
 if(ride.status === "countered"){
+
 card.innerHTML = `
 <h3>${escapeHTML(ride.pickup)} → ${escapeHTML(ride.destination)}</h3>
 <p>Passenger Offer: Rs. ${Number(ride.fare).toLocaleString()}</p>
 <p>Your Counter-offer: <strong>Rs. ${Number(ride.counterFare).toLocaleString()}</strong></p>
 <p class="counter">Awaiting passenger response</p>
 `;
+
 }else{
+
 card.innerHTML = `
 <h3>${escapeHTML(ride.pickup)} → ${escapeHTML(ride.destination)}</h3>
 <p>Vehicle: ${escapeHTML(ride.vehicle)}</p>
@@ -251,131 +415,181 @@ card.innerHTML = `
 <button class="secondary" data-action="stop" data-id="${id}">Stop Sharing Location</button>
 <button class="danger" data-action="complete" data-id="${id}">Complete Ride</button>
 `;
+
 }
+
 $("myRides").appendChild(card);
+
 });
+
 }
 
 function escapeHTML(value){
+
 return String(value ?? "").replace(/[&<>"']/g,char=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
 })[char]);
+
 }
 
 document.addEventListener("click",async event=>{
+
 const button = event.target.closest("button[data-action]");
 if(!button) return;
+
 const action = button.dataset.action;
 const id = button.dataset.id;
+
 try{
+
 if(action === "accept") await acceptRide(id);
 if(action === "counter") await counterRide(id);
 if(action === "start") startLiveLocation(id);
 if(action === "stop") stopLiveLocation();
 if(action === "complete") await completeRide(id);
+
 }catch(error){
 alert("Error: " + error.message);
 }
+
 });
 
 async function acceptRide(rideId){
+
 const rideRef = doc(db,"rideRequests",rideId);
-const accepted = await runTransaction(db,async transaction=>{
-const rideSnap = await transaction.get(rideRef);
-if(!rideSnap.exists()) return false;
+const rideSnap = await getDoc(rideRef);
+
+if(!rideSnap.exists() || rideSnap.data().status !== "requested"){
+alert("This ride is no longer available.");
+return;
+}
+
 const ride = rideSnap.data();
-if(ride.status !== "requested") return false;
-transaction.update(rideRef,{
+
+await updateDoc(rideRef,{
 status:"accepted",
 driverUid:currentUser.uid,
 driverName:currentDriver.name,
 acceptedAt:serverTimestamp(),
 agreedFare:ride.fare
 });
-return true;
-});
-if(!accepted){
-alert("This ride is no longer available. Another driver may have accepted or countered it.");
-return;
-}
+
 alert("Ride accepted!");
+
 }
 
 async function counterRide(rideId){
+
 const input = $("counter-"+rideId);
 const counterFare = Number(input?.value);
+
 if(!Number.isFinite(counterFare) || counterFare <= 0){
 alert("Please enter a valid counter-offer.");
 return;
 }
+
 const rideRef = doc(db,"rideRequests",rideId);
-const countered = await runTransaction(db,async transaction=>{
-const rideSnap = await transaction.get(rideRef);
-if(!rideSnap.exists() || rideSnap.data().status !== "requested") return false;
-transaction.update(rideRef,{
+const rideSnap = await getDoc(rideRef);
+
+if(!rideSnap.exists() || rideSnap.data().status !== "requested"){
+alert("This ride is no longer available.");
+return;
+}
+
+await updateDoc(rideRef,{
 status:"countered",
 driverUid:currentUser.uid,
 driverName:currentDriver.name,
 counterFare:counterFare,
 counteredAt:serverTimestamp()
 });
-return true;
-});
-if(!countered){
-alert("This ride is no longer available. Another driver may have accepted or countered it.");
-return;
-}
+
 alert("Counter-offer sent to passenger!");
+
 }
 
 function startLiveLocation(rideId){
+
 if(!navigator.geolocation){
 alert("Location is not supported by this browser.");
 return;
 }
+
 stopLiveLocation();
+
 locationRideId = rideId;
-lastLocationUpdate = 0;
-locationWatch = navigator.geolocation.watchPosition(async position=>{
+
+locationWatch = navigator.geolocation.watchPosition(
+
+async position=>{
+
 const now = Date.now();
+
 if(now - lastLocationUpdate < 7000) return;
+
 lastLocationUpdate = now;
+
 try{
+
 await updateDoc(doc(db,"rideRequests",rideId),{
 driverLat:position.coords.latitude,
 driverLng:position.coords.longitude,
 locationUpdatedAt:serverTimestamp()
 });
+
 }catch(error){
 console.error("Location update failed:",error);
 }
-},error=>{
+
+},
+
+error=>{
 alert("Location error: " + error.message);
-},{
+},
+
+{
 enableHighAccuracy:true,
 maximumAge:5000,
 timeout:15000
-});
+}
+
+);
+
 alert("Live location sharing started.");
+
 }
 
 function stopLiveLocation(){
+
 if(locationWatch !== null){
 navigator.geolocation.clearWatch(locationWatch);
 locationWatch = null;
 }
+
 locationRideId = null;
+
 }
 
 async function completeRide(rideId){
+
 if(!confirm("Are you sure you want to complete this ride?")) return;
-if(locationRideId === rideId) stopLiveLocation();
+
+stopLiveLocation();
+
 await updateDoc(doc(db,"rideRequests",rideId),{
 status:"completed",
 completedAt:serverTimestamp()
 });
+
 alert("Ride completed successfully!");
+
 }
+
 </script>
+
 </body>
 </html>
