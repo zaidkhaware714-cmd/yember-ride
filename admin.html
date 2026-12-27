@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -47,6 +46,10 @@ hr{border:0;border-top:1px solid #e5ece7;margin:25px 0}
 .report-filters label{font-size:13px;font-weight:bold}
 .report-actions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
 .report-note{background:#f5f8f6;padding:12px;border-radius:8px;margin:12px 0;color:#687970;font-size:13px}
+.status-pill{display:inline-block;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold;text-transform:uppercase;background:#edf2ef;color:#53645b}
+.status-pill.new{background:#fff3d9;color:#8a5a00}
+.status-pill.accepted{background:#e3f4e9;color:#14764c}
+.status-pill.rejected{background:#fbe8e8;color:#a83232}
 @media(max-width:600px){
  header{padding:16px}
  main{padding:10px}
@@ -213,8 +216,22 @@ hr{border:0;border-top:1px solid #e5ece7;margin:25px 0}
 <div class="stat"><p>Interested Drivers</p><h2 id="earlyDrivers">0</h2></div>
 <div class="stat"><p>Interested Passengers</p><h2 id="earlyPassengers">0</h2></div>
 <div class="stat"><p>Interested in Both</p><h2 id="earlyBoth">0</h2></div>
+<div class="stat"><p>New Applications</p><h2 id="earlyNew">0</h2></div>
+<div class="stat"><p>Accepted Applications</p><h2 id="earlyAccepted">0</h2></div>
+<div class="stat"><p>Rejected Applications</p><h2 id="earlyRejected">0</h2></div>
 </div>
 <br>
+<div class="report-filters">
+<div>
+<label for="earlyStatusFilter">Filter applications by status</label>
+<select id="earlyStatusFilter" style="width:100%;padding:13px;border:1px solid #ccd8d1;border-radius:8px;margin:7px 0 12px;font-size:15px">
+<option value="all">All applications</option>
+<option value="new">New</option>
+<option value="accepted">Accepted</option>
+<option value="rejected">Rejected</option>
+</select>
+</div>
+</div>
 <button class="secondary" id="refreshEarlyBtn">Refresh Applications</button>
 <div id="earlyAccessList">Loading applications...</div>
 <p class="report-note">Early Access applications are expressions of interest. They do not create driver accounts, approve drivers or confirm ride bookings.</p>
@@ -443,18 +460,37 @@ function renderEarlyAccess(){
  const drivers=earlyAccessData.filter(a=>a.interest==="Driver").length;
  const passengers=earlyAccessData.filter(a=>a.interest==="Passenger").length;
  const both=earlyAccessData.filter(a=>a.interest==="Both").length;
+ const getStatus=application=>{
+  const status=String(application.status||"new").toLowerCase();
+  return ["new","accepted","rejected"].includes(status)?status:"new";
+ };
+ const newCount=earlyAccessData.filter(a=>getStatus(a)==="new").length;
+ const acceptedCount=earlyAccessData.filter(a=>getStatus(a)==="accepted").length;
+ const rejectedCount=earlyAccessData.filter(a=>getStatus(a)==="rejected").length;
 
  document.getElementById("earlyTotal").textContent=total;
  document.getElementById("earlyDrivers").textContent=drivers;
  document.getElementById("earlyPassengers").textContent=passengers;
  document.getElementById("earlyBoth").textContent=both;
+ document.getElementById("earlyNew").textContent=newCount;
+ document.getElementById("earlyAccepted").textContent=acceptedCount;
+ document.getElementById("earlyRejected").textContent=rejectedCount;
 
  if(!total){
   container.innerHTML="<p>No early access applications received yet.</p>";
   return;
  }
 
- const sorted=[...earlyAccessData].sort((a,b)=>{
+ const filter=document.getElementById("earlyStatusFilter")?.value||"all";
+ const filtered=earlyAccessData.filter(application=>
+  filter==="all"||getStatus(application)===filter
+ );
+ if(!filtered.length){
+  container.innerHTML="<p>No applications match this status filter.</p>";
+  return;
+ }
+
+ const sorted=[...filtered].sort((a,b)=>{
   const dateA=a.createdAt?.toDate?.()?.getTime?.()||0;
   const dateB=b.createdAt?.toDate?.()?.getTime?.()||0;
   return dateB-dateA;
@@ -464,7 +500,13 @@ function renderEarlyAccess(){
   let submitted="Date unavailable";
   if(application.createdAt?.toDate){
    submitted=application.createdAt.toDate().toLocaleString("en-PK");
+  }else if(application.createdAt instanceof Date){
+   submitted=application.createdAt.toLocaleString("en-PK");
+  }else if(typeof application.createdAt==="string"){
+   const parsed=new Date(application.createdAt);
+   if(!Number.isNaN(parsed.getTime()))submitted=parsed.toLocaleString("en-PK");
   }
+  const status=getStatus(application);
   return `
    <div class="item">
     <h3>${safe(application.name||"Unnamed applicant")}</h3>
@@ -475,10 +517,38 @@ function renderEarlyAccess(){
     <p><strong>Suggestions:</strong> ${safe(application.suggestion||"No suggestion")}</p>
     <p><strong>Contact consent:</strong> ${application.contactConsent===true?"Yes":"No"}</p>
     <p><strong>Submitted:</strong> ${safe(submitted)}</p>
+    <p><strong>Application status:</strong> <span class="status-pill ${status}">${safe(status)}</span></p>
     <p class="muted">Application ID: ${safe(application.id)}</p>
+    <div class="report-actions">
+     ${status!=="accepted"?`<button data-action="early-accept" data-id="${safe(application.id)}">Accept</button>`:""}
+     ${status!=="rejected"?`<button class="danger" data-action="early-reject" data-id="${safe(application.id)}">Reject</button>`:""}
+     ${status!=="new"?`<button class="secondary" data-action="early-new" data-id="${safe(application.id)}">Mark as New</button>`:""}
+    </div>
    </div>
   `;
  }).join("");
+}
+
+async function changeEarlyAccessStatus(id,status){
+ const application=earlyAccessData.find(item=>item.id===id);
+ if(!application){
+  message("This Early Access application could not be found. Refresh the dashboard and try again.");
+  return;
+ }
+ if(!["new","accepted","rejected"].includes(status)){
+  message("Invalid Early Access status.");
+  return;
+ }
+ const applicant=application.name||"this applicant";
+ const actionText=status==="new"?"mark as new":status;
+ if(!confirm("Are you sure you want to "+actionText+" the Early Access application for "+applicant+"?"))return;
+ try{
+  await updateDoc(doc(db,"earlyAccess",id),{status});
+  await loadDashboard();
+  message("Early Access application status updated to "+status+".");
+ }catch(error){
+  message("Early Access update error: "+error.message);
+ }
 }
 
 /* DRIVER MANAGEMENT */
@@ -605,6 +675,9 @@ document.addEventListener("click",async event=>{
  const action=button.dataset.action;
  button.disabled=true;
  try{
+  if(action==="early-accept")await changeEarlyAccessStatus(id,"accepted");
+  if(action==="early-reject")await changeEarlyAccessStatus(id,"rejected");
+  if(action==="early-new")await changeEarlyAccessStatus(id,"new");
   if(action==="approve")await changeDriverStatus(id,"approved");
   if(action==="reject")await changeDriverStatus(id,"rejected");
   if(action==="suspend")await changeDriverStatus(id,"suspended");
@@ -859,6 +932,7 @@ document.getElementById("refreshBtn").addEventListener("click",loadDashboard);
 document.getElementById("refreshEarlyBtn").addEventListener("click",loadDashboard);
 document.getElementById("driverSearch")?.addEventListener("input",renderDrivers);
 document.getElementById("driverStatusFilter")?.addEventListener("change",renderDrivers);
+document.getElementById("earlyStatusFilter")?.addEventListener("change",renderEarlyAccess);
 document.getElementById("applyReportBtn").addEventListener("click",applyReportFilter);
 
 document.getElementById("thisMonthBtn").addEventListener("click",()=>{
