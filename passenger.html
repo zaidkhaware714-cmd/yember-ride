@@ -5,1680 +5,590 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#103d32">
-<title>YEMBER | Passenger</title>
-
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>YEMBER | Driver Dashboard</title>
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f3f6f4;
- color:#18352d
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f4;color:#18352d}
+header{background:#103d32;color:white;padding:18px 20px}
+header h2{margin:0}
+.container{max-width:850px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:13px;padding:20px;margin-bottom:18px;box-shadow:0 3px 15px #0000000c}
+input,button{width:100%;padding:13px;margin-top:10px;border-radius:8px;font-size:15px}
+input{border:1px solid #ccd8d2}
+button{border:0;background:#103d32;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#e8efeb;color:#103d32}
+.danger{background:#a93226}
+.small{font-size:13px;color:#64766d}
+.ride{border:1px solid #dce7e1;border-radius:10px;padding:15px;margin-top:13px}
+.ride h3{margin-top:0}
+.hidden{display:none}
+.status{font-weight:bold;color:#167044}
+.counter{color:#a05a00;font-weight:bold}
+.notification{
+background:#e2f4e8;
+border:1px solid #9ac9a9;
+padding:14px;
+border-radius:9px;
+margin-bottom:15px;
+color:#103d32;
+font-weight:bold;
 }
-
-header{
- background:#103d32;
- color:white;
- padding:20px
-}
-
-header h1{
- margin:0;
- font-size:25px;
- letter-spacing:2px
-}
-
-header p{
- margin:6px 0 0;
- color:#c8ddd4
-}
-
-main{
- max-width:850px;
- margin:25px auto;
- padding:15px
-}
-
-.card{
- background:white;
- border-radius:14px;
- padding:20px;
- margin-bottom:18px;
- box-shadow:0 3px 14px #0000000c
-}
-
-h2{margin-top:0}
-
-label{
- display:block;
- font-weight:bold;
- margin-top:12px
-}
-
-input,select{
- width:100%;
- padding:13px;
- border:1px solid #ccd8d1;
- border-radius:8px;
- margin:7px 0 12px;
- font-size:15px;
- background:white
-}
-
-button{
- border:0;
- border-radius:8px;
- padding:12px 16px;
- background:#103d32;
- color:white;
- font-weight:bold;
- cursor:pointer;
- margin:5px 4px 5px 0
-}
-
-button.secondary{
- background:#e5eee9;
- color:#103d32
-}
-
-button.danger{background:#a83232}
-
-button:disabled{
- opacity:.5;
- cursor:not-allowed
-}
-
-#map{
- height:340px;
- border-radius:10px;
- margin:12px 0;
- z-index:1
-}
-
-.muted{
- color:#65766d;
- font-size:14px;
- line-height:1.5
-}
-
-.status{
- font-weight:bold;
- color:#14764c
-}
-
-#message{
- padding:12px;
- border-radius:8px;
- background:#eaf3ee;
- margin:12px 0;
- display:none;
- line-height:1.5
-}
-
-.ride-details{line-height:1.8}
-
-.counter{
- background:#f3f8f4;
- padding:15px;
- border-radius:9px;
- margin-top:15px
-}
-
-.hidden{display:none!important}
-
-.field-wrap{
- position:relative
-}
-
-.suggestions{
- display:none;
- position:absolute;
- top:100%;
- left:0;
- right:0;
- background:white;
- border:1px solid #ccd8d1;
- border-radius:8px;
- box-shadow:0 5px 15px #00000020;
- max-height:220px;
- overflow-y:auto;
- z-index:2000
-}
-
-.suggestion-item{
- padding:12px;
- border-bottom:1px solid #edf1ee;
- cursor:pointer;
- font-size:14px;
- line-height:1.4
-}
-
-.suggestion-item:last-child{border-bottom:0}
-
-.suggestion-item:hover{
- background:#eaf3ee
-}
-
-.suggestion-small{
- display:block;
- color:#718078;
- font-size:12px;
- margin-top:3px
-}
-
-.route-info{
- background:#edf5f0;
- padding:13px;
- border-radius:9px;
- margin:12px 0;
- line-height:1.7
-}
-
-.fare-info{
- background:#f3f8f4;
- border:1px solid #dce9e0;
- padding:15px;
- border-radius:9px;
- margin:12px 0
-}
-
-.fare-number{
- font-size:25px;
- font-weight:bold;
- color:#103d32
-}
-
-.small-note{
- font-size:12px;
- color:#718078;
- line-height:1.5
-}
-
-@media(max-width:600px){
- main{padding:10px;margin:12px auto}
- .card{padding:16px}
- #map{height:290px}
-}
+.live-indicator{color:#167044;font-weight:bold}
 </style>
 </head>
 
 <body>
 
 <header>
- <h1>YEMBER</h1>
- <p>Your Journey. Your Fare. Your Choice.</p>
+<h2>YEMBER | Driver Dashboard</h2>
+<p>Driver Partner Portal</p>
 </header>
 
-<main>
+<div class="container">
 
-<div id="message"></div>
-
-<section class="card">
-
-<h2>Book Your Ride</h2>
-
-<p class="muted">
-Search for your pickup and destination, select a suggestion,
-and YEMBER will calculate your estimated route and fare.
-</p>
-
-<label for="pickup">Pickup Location</label>
-
-<div class="field-wrap">
- <input
-  id="pickup"
-  type="text"
-  placeholder="Search pickup location..."
-  autocomplete="off">
- <div id="pickupSuggestions" class="suggestions"></div>
+<div class="card" id="loginCard">
+<h2>Driver Login</h2>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<p id="loginMessage" class="small"></p>
 </div>
 
-<label for="destination">Destination</label>
+<div id="dashboard" class="hidden">
 
-<div class="field-wrap">
- <input
-  id="destination"
-  type="text"
-  placeholder="Search destination..."
-  autocomplete="off">
- <div id="destinationSuggestions" class="suggestions"></div>
+<div class="card">
+<h2 id="welcome">Welcome</h2>
+<p class="status">Approved Driver</p>
+<p class="live-indicator" id="connectionStatus">Connecting to live ride updates...</p>
+<button class="secondary" id="refreshBtn">Refresh Rides</button>
+<button class="danger" id="logoutBtn">Logout</button>
 </div>
 
-<button type="button" class="secondary" id="locationBtn">
- Use My Current Location
-</button>
+<div id="notificationArea"></div>
 
-<div id="map"></div>
-
-<p class="muted">
-You can also select pickup and destination by clicking on the map.
-</p>
-
-<div id="routeInfo" class="route-info hidden">
- <strong>Journey Details</strong>
- <div id="distanceText">Distance: Calculating...</div>
- <div id="durationText">Estimated time: Calculating...</div>
- <div id="ascentText">Uphill estimate: Calculating...</div>
+<div class="card">
+<h2>Available Rides</h2>
+<p class="small">New passenger requests appear automatically. Accept the passenger's fare or send a counter-offer.</p>
+<div id="availableRides">Connecting to ride requests...</div>
 </div>
 
-<label for="vehicle">Vehicle Type</label>
-
-<select id="vehicle">
- <option value="Bike">Bike</option>
- <option value="Rickshaw">Rickshaw</option>
- <option value="Car">Car</option>
-</select>
-
-<div class="fare-info">
- <div class="muted">Suggested Minimum Fare</div>
- <div class="fare-number" id="suggestedFare">Select your route</div>
- <div class="small-note" id="minimumFareText">
-Your estimated fare will appear after selecting both locations.
- </div>
+<div class="card">
+<h2>My Rides</h2>
+<div id="myRides">Loading...</div>
 </div>
 
-<label for="fare">Your Offer (PKR)</label>
-
-<input
- id="fare"
- type="number"
- min="1"
- step="10"
- placeholder="Your suggested fare">
-
-<p class="small-note">
-You may offer more than the suggested fare, but cannot offer
-below the minimum fare for the selected vehicle.
-</p>
-
-<button type="button" id="bookBtn">
- Find a Ride
-</button>
-
-</section>
-
-<section class="card">
-
-<h2>Your Ride Tracking</h2>
-
-<div id="tracking">
- <p class="muted">
- Your ride details will appear here after booking.
- </p>
 </div>
-
-</section>
-
-</main>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</div>
 
 <script type="module">
 
-import {
- initializeApp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
- getAuth,
- signInAnonymously,
- onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+getAuth, signInWithEmailAndPassword, signOut
+}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
- getFirestore,
- collection,
- addDoc,
- doc,
- onSnapshot,
- updateDoc,
- serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-
-/* FIREBASE CONFIG */
+getFirestore, doc, getDoc, collection,
+query, where, updateDoc, serverTimestamp,
+onSnapshot
+}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
- apiKey: "AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
- authDomain: "yember-f44d6.firebaseapp.com",
- projectId: "yember-f44d6",
- storageBucket: "yember-f44d6.firebasestorage.app",
- messagingSenderId: "576593620410",
- appId: "1:576593620410:web:ebc0f4a14c2b490e534183"
+apiKey: "AIzaSyAyS8Rr7gHSv14AsCGUAyfqj9il-nm7RH4",
+authDomain: "yember-f44d6.firebaseapp.com",
+projectId: "yember-f44d6",
+storageBucket: "yember-f44d6.firebasestorage.app",
+messagingSenderId: "576593620410",
+appId: "1:576593620410:web:ebc0f4a14c2b490e534183"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-
-/* APPLICATION STATE */
-
 let currentUser = null;
+let currentDriver = null;
+let locationWatch = null;
+let locationRideId = null;
+let lastLocationUpdate = 0;
 
-let latestRideId =
- localStorage.getItem("yemberLatestRideId");
+let unsubscribeAvailable = null;
+let unsubscribeOwn = null;
+let firstAvailableSnapshot = true;
 
-let rideUnsubscribe = null;
+const notifiedRides = new Set();
 
-let currentCounterFare = null;
+const $ = id => document.getElementById(id);
 
-let driverMarker = null;
-let pickupMarker = null;
-let destinationMarker = null;
-let routeLine = null;
+$("loginBtn").addEventListener("click", login);
+$("refreshBtn").addEventListener("click", loadRides);
+$("logoutBtn").addEventListener("click", logout);
 
-let pickupCoordinates = null;
-let destinationCoordinates = null;
+async function login(){
 
-let mapSelectionMode = "pickup";
+const email = $("email").value.trim();
+const password = $("password").value;
 
-let routeRequestNumber = 0;
-let pickupSearchNumber = 0;
-let destinationSearchNumber = 0;
+$("loginMessage").textContent = "Signing in...";
 
-let pickupTimer = null;
-let destinationTimer = null;
+try{
 
+if("Notification" in window && Notification.permission === "default"){
+try{
+await Notification.requestPermission();
+}catch(error){
+console.log("Notification permission unavailable:",error);
+}
+}
 
-/* ELEMENTS */
+const result = await signInWithEmailAndPassword(auth,email,password);
 
-const messageBox = document.getElementById("message");
-const tracking = document.getElementById("tracking");
-const bookBtn = document.getElementById("bookBtn");
+currentUser = result.user;
 
-const pickupInput = document.getElementById("pickup");
-const destinationInput = document.getElementById("destination");
+const driverSnap = await getDoc(doc(db,"drivers",currentUser.uid));
 
-const pickupSuggestions =
- document.getElementById("pickupSuggestions");
+if(!driverSnap.exists()){
+throw new Error("Driver profile not found.");
+}
 
-const destinationSuggestions =
- document.getElementById("destinationSuggestions");
+currentDriver = driverSnap.data();
 
-const vehicleInput = document.getElementById("vehicle");
-const fareInput = document.getElementById("fare");
+if(currentDriver.status !== "approved"){
+await signOut(auth);
+currentUser = null;
+currentDriver = null;
+throw new Error("Your driver application is not approved yet.");
+}
 
-const routeInfo = document.getElementById("routeInfo");
+$("loginCard").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
 
+$("welcome").textContent = "Welcome, " + currentDriver.name;
 
-/* PROVISIONAL FARE SETTINGS */
+firstAvailableSnapshot = true;
+startRideListeners();
 
-const FARE_SETTINGS = {
+}catch(error){
+$("loginMessage").textContent = error.message;
+}
 
- // Current petrol price. Rickshaw and Car estimates still use
- // their provisional fuel-efficiency and operating-cost assumptions.
- fuelPricePKR: 305,
+}
 
- Bike:{
-  minimum:150,
-  base:80,
-  costPerKm:10, // Rs. 8 fuel + Rs. 2 maintenance per kilometre
-  uphillCostPer100m:10
- },
+async function logout(){
 
- Rickshaw:{
-  minimum:200,
-  base:100,
-  fuelEfficiency:25,
-  operatingCostPerKm:25,
-  uphillCostPer100m:15
- },
+stopRideListeners();
+stopLiveLocation();
 
- Car:{
-  minimum:300,
-  base:150,
-  fuelEfficiency:12,
-  operatingCostPerKm:35,
-  uphillCostPer100m:20
- }
+await signOut(auth);
 
+currentUser = null;
+currentDriver = null;
+
+$("dashboard").classList.add("hidden");
+$("loginCard").classList.remove("hidden");
+$("loginMessage").textContent = "You have logged out.";
+
+}
+
+function stopRideListeners(){
+
+if(unsubscribeAvailable){
+unsubscribeAvailable();
+unsubscribeAvailable = null;
+}
+
+if(unsubscribeOwn){
+unsubscribeOwn();
+unsubscribeOwn = null;
+}
+
+}
+
+function startRideListeners(){
+
+stopRideListeners();
+
+$("connectionStatus").textContent = "Connecting to live ride updates...";
+
+const availableQuery = query(
+collection(db,"rideRequests"),
+where("status","==","requested")
+);
+
+unsubscribeAvailable = onSnapshot(
+availableQuery,
+
+snapshot=>{
+
+$("connectionStatus").textContent = "● Live ride updates connected";
+
+snapshot.docChanges().forEach(change=>{
+
+if(change.type === "added" && !firstAvailableSnapshot){
+
+const id = change.doc.id;
+
+if(!notifiedRides.has(id)){
+notifiedRides.add(id);
+notifyNewRide(change.doc.data(),id);
+}
+
+}
+
+});
+
+firstAvailableSnapshot = false;
+
+renderAvailableRides(snapshot);
+
+},
+
+error=>{
+
+$("connectionStatus").textContent = "Live updates error: " + error.message;
+$("availableRides").textContent = "Could not receive ride updates.";
+
+}
+
+);
+
+const ownQuery = query(
+collection(db,"rideRequests"),
+where("driverUid","==",currentUser.uid)
+);
+
+unsubscribeOwn = onSnapshot(
+ownQuery,
+snapshot=>{
+renderMyRides(snapshot);
+},
+error=>{
+$("myRides").textContent = "Could not load your rides: " + error.message;
+}
+);
+
+}
+
+function loadRides(){
+
+if(!currentUser) return;
+
+if(!unsubscribeAvailable || !unsubscribeOwn){
+startRideListeners();
+}else{
+$("connectionStatus").textContent = "● Live ride updates connected";
+}
+
+}
+
+function notifyNewRide(ride,id){
+
+const message =
+"New ride request: " +
+(ride.pickup || "Pickup") +
+" → " +
+(ride.destination || "Destination") +
+" | Rs. " +
+Number(ride.fare || 0).toLocaleString();
+
+$("notificationArea").innerHTML = "";
+
+const banner = document.createElement("div");
+banner.className = "notification";
+banner.textContent = "🔔 " + message;
+
+$("notificationArea").appendChild(banner);
+
+if("Notification" in window && Notification.permission === "granted"){
+
+try{
+
+const notification = new Notification("New YEMBER Ride!",{
+body:message,
+tag:"yember-ride-"+id
+});
+
+notification.onclick = ()=>{
+window.focus();
+notification.close();
 };
 
-let currentDistanceKm = null;
-let currentAscent = 0;
-let currentSuggestedFare = null;
-let currentMinimumFare = null;
-
-
-/* GENERAL FUNCTIONS */
-
-function showMessage(message){
- messageBox.textContent = message;
- messageBox.style.display = "block";
+}catch(error){
+console.log("Browser notification failed:",error);
 }
 
-function hideMessage(){
- messageBox.style.display = "none";
 }
 
-function money(value){
- return Number(value || 0).toLocaleString("en-PK");
+}
+
+function renderAvailableRides(snapshot){
+
+if(snapshot.empty){
+$("availableRides").innerHTML = "<p>No available rides right now.</p>";
+return;
+}
+
+$("availableRides").innerHTML = "";
+
+snapshot.forEach(rideDoc=>{
+
+const ride = rideDoc.data();
+const id = rideDoc.id;
+
+const card = document.createElement("div");
+card.className = "ride";
+
+card.innerHTML = `
+<h3>${escapeHTML(ride.pickup)} → ${escapeHTML(ride.destination)}</h3>
+<p>Vehicle: ${escapeHTML(ride.vehicle)}</p>
+<p>Passenger Offer: <strong>Rs. ${Number(ride.fare).toLocaleString()}</strong></p>
+
+<button data-action="accept" data-id="${id}">
+Accept Rs. ${Number(ride.fare).toLocaleString()}
+</button>
+
+<input type="number" min="1" step="1"
+id="counter-${id}" placeholder="Enter your counter-offer (Rs.)">
+
+<button class="secondary" data-action="counter" data-id="${id}">
+Send Counter-offer
+</button>
+`;
+
+$("availableRides").appendChild(card);
+
+});
+
+}
+
+function renderMyRides(snapshot){
+
+const assigned = [];
+
+snapshot.forEach(rideDoc=>{
+
+const ride = rideDoc.data();
+
+if(ride.status === "accepted" || ride.status === "countered"){
+assigned.push({id:rideDoc.id,data:ride});
+}
+
+});
+
+if(assigned.length === 0){
+$("myRides").innerHTML = "<p>You have no active or pending rides.</p>";
+return;
+}
+
+$("myRides").innerHTML = "";
+
+assigned.forEach(item=>{
+
+const ride = item.data;
+const id = item.id;
+
+const card = document.createElement("div");
+card.className = "ride";
+
+if(ride.status === "countered"){
+
+card.innerHTML = `
+<h3>${escapeHTML(ride.pickup)} → ${escapeHTML(ride.destination)}</h3>
+<p>Passenger Offer: Rs. ${Number(ride.fare).toLocaleString()}</p>
+<p>Your Counter-offer: <strong>Rs. ${Number(ride.counterFare).toLocaleString()}</strong></p>
+<p class="counter">Awaiting passenger response</p>
+`;
+
+}else{
+
+card.innerHTML = `
+<h3>${escapeHTML(ride.pickup)} → ${escapeHTML(ride.destination)}</h3>
+<p>Vehicle: ${escapeHTML(ride.vehicle)}</p>
+<p>Agreed Fare: <strong>Rs. ${Number(ride.agreedFare ?? ride.fare).toLocaleString()}</strong></p>
+<p class="status">Ride Accepted</p>
+<button data-action="start" data-id="${id}">Start Live Location</button>
+<button class="secondary" data-action="stop" data-id="${id}">Stop Sharing Location</button>
+<button class="danger" data-action="complete" data-id="${id}">Complete Ride</button>
+`;
+
+}
+
+$("myRides").appendChild(card);
+
+});
+
 }
 
 function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#039;"
- }[char]));
+
+return String(value ?? "").replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[char]);
+
 }
 
-function formatPlaceName(properties){
+document.addEventListener("click",async event=>{
 
- const parts = [];
+const button = event.target.closest("button[data-action]");
+if(!button) return;
 
- const main =
-  properties.name ||
-  properties.street ||
-  properties.locality ||
-  properties.district ||
-  "Selected Location";
+const action = button.dataset.action;
+const id = button.dataset.id;
 
- parts.push(main);
+try{
 
- const area =
-  properties.district ||
-  properties.locality ||
-  properties.city;
+if(action === "accept") await acceptRide(id);
+if(action === "counter") await counterRide(id);
+if(action === "start") startLiveLocation(id);
+if(action === "stop") stopLiveLocation();
+if(action === "complete") await completeRide(id);
 
- if(area && area !== main){
-  parts.push(area);
- }
-
- const country = properties.country;
-
- if(country && country !== "Pakistan"){
-  parts.push(country);
- }
-
- return [...new Set(parts)].join(", ");
+}catch(error){
+alert("Error: " + error.message);
 }
 
+});
 
-/* MAP */
+async function acceptRide(rideId){
 
-const map = L.map("map").setView(
- [34.3700,73.4710],
- 14
+const rideRef = doc(db,"rideRequests",rideId);
+const rideSnap = await getDoc(rideRef);
+
+if(!rideSnap.exists() || rideSnap.data().status !== "requested"){
+alert("This ride is no longer available.");
+return;
+}
+
+const ride = rideSnap.data();
+
+await updateDoc(rideRef,{
+status:"accepted",
+driverUid:currentUser.uid,
+driverName:currentDriver.name,
+acceptedAt:serverTimestamp(),
+agreedFare:ride.fare
+});
+
+alert("Ride accepted!");
+
+}
+
+async function counterRide(rideId){
+
+const input = $("counter-"+rideId);
+const counterFare = Number(input?.value);
+
+if(!Number.isFinite(counterFare) || counterFare <= 0){
+alert("Please enter a valid counter-offer.");
+return;
+}
+
+const rideRef = doc(db,"rideRequests",rideId);
+const rideSnap = await getDoc(rideRef);
+
+if(!rideSnap.exists() || rideSnap.data().status !== "requested"){
+alert("This ride is no longer available.");
+return;
+}
+
+await updateDoc(rideRef,{
+status:"countered",
+driverUid:currentUser.uid,
+driverName:currentDriver.name,
+counterFare:counterFare,
+counteredAt:serverTimestamp()
+});
+
+alert("Counter-offer sent to passenger!");
+
+}
+
+function startLiveLocation(rideId){
+
+if(!navigator.geolocation){
+alert("Location is not supported by this browser.");
+return;
+}
+
+stopLiveLocation();
+
+locationRideId = rideId;
+
+locationWatch = navigator.geolocation.watchPosition(
+
+async position=>{
+
+const now = Date.now();
+
+if(now - lastLocationUpdate < 7000) return;
+
+lastLocationUpdate = now;
+
+try{
+
+await updateDoc(doc(db,"rideRequests",rideId),{
+driverLat:position.coords.latitude,
+driverLng:position.coords.longitude,
+locationUpdatedAt:serverTimestamp()
+});
+
+}catch(error){
+console.error("Location update failed:",error);
+}
+
+},
+
+error=>{
+alert("Location error: " + error.message);
+},
+
+{
+enableHighAccuracy:true,
+maximumAge:5000,
+timeout:15000
+}
+
 );
 
-L.tileLayer(
- "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
- {
-  maxZoom:19,
-  attribution:"&copy; OpenStreetMap contributors"
- }
-).addTo(map);
-
-
-/* MAP MARKERS */
-
-function updateMarker(type,coordinates){
-
- const position = [
-  coordinates.lat,
-  coordinates.lng
- ];
-
- if(type === "pickup"){
-
-  if(pickupMarker){
-   map.removeLayer(pickupMarker);
-  }
-
-  pickupMarker = L.marker(position)
-   .addTo(map)
-   .bindPopup("YEMBER Pickup");
-
- }
-
- if(type === "destination"){
-
-  if(destinationMarker){
-   map.removeLayer(destinationMarker);
-  }
-
-  destinationMarker = L.marker(position)
-   .addTo(map)
-   .bindPopup("YEMBER Destination");
-
- }
+alert("Live location sharing started.");
 
 }
 
+function stopLiveLocation(){
 
-/* CLEAR ROUTE */
+if(locationWatch !== null){
+navigator.geolocation.clearWatch(locationWatch);
+locationWatch = null;
+}
 
-function clearRoute(){
-
- // Invalidate any older route/elevation request so stale results
- // cannot overwrite a newly selected or edited journey.
- routeRequestNumber++;
-
- if(routeLine){
-  map.removeLayer(routeLine);
-  routeLine = null;
- }
-
- currentDistanceKm = null;
- currentAscent = 0;
- currentSuggestedFare = null;
- currentMinimumFare = null;
-
- routeInfo.classList.add("hidden");
-
- document.getElementById("suggestedFare").textContent =
-  "Select your route";
-
- document.getElementById("minimumFareText").textContent =
-  "Your estimated fare will appear after selecting both locations.";
-
- fareInput.value = "";
+locationRideId = null;
 
 }
 
+async function completeRide(rideId){
 
-/* LOCATION SELECTION */
+if(!confirm("Are you sure you want to complete this ride?")) return;
 
-function setLocation(type,lat,lng,name){
+stopLiveLocation();
 
- const coordinates = {lat,lng};
+await updateDoc(doc(db,"rideRequests",rideId),{
+status:"completed",
+completedAt:serverTimestamp()
+});
 
- if(type === "pickup"){
-
-  pickupCoordinates = coordinates;
-
-  pickupInput.value = name;
-
-  updateMarker("pickup",coordinates);
-
-  pickupSuggestions.style.display = "none";
-
-  mapSelectionMode = "destination";
-
- }else{
-
-  destinationCoordinates = coordinates;
-
-  destinationInput.value = name;
-
-  updateMarker("destination",coordinates);
-
-  destinationSuggestions.style.display = "none";
-
- }
-
- if(pickupCoordinates && destinationCoordinates){
-  calculateRoute();
- }else{
-  clearRoute();
- }
+alert("Ride completed successfully!");
 
 }
-
-
-/* MAP CLICK SELECTION */
-
-map.on("click",event=>{
-
- const lat = event.latlng.lat;
- const lng = event.latlng.lng;
-
- if(mapSelectionMode === "pickup"){
-
-  setLocation(
-   "pickup",
-   lat,
-   lng,
-   `Selected location (${lat.toFixed(5)}, ${lng.toFixed(5)})`
-  );
-
-  showMessage("Pickup selected. Now select your destination.");
-
- }else{
-
-  setLocation(
-   "destination",
-   lat,
-   lng,
-   `Selected location (${lat.toFixed(5)}, ${lng.toFixed(5)})`
-  );
-
-  showMessage("Destination selected.");
-
- }
-
-});
-
-
-/* PHOTON LOCATION SEARCH */
-
-async function searchLocations(query,suggestionBox,requestNumber,type){
-
- if(query.trim().length < 2){
-  suggestionBox.style.display = "none";
-  return;
- }
-
- try{
-
-  const url =
-   "https://photon.komoot.io/api/?" +
-   "q=" + encodeURIComponent(query) +
-   "&lat=34.3700&lon=73.4710&limit=8";
-
-  const response = await fetch(url);
-
-  if(!response.ok){
-   throw new Error("Location search unavailable.");
-  }
-
-  const data = await response.json();
-
-  const latestNumber =
-   type === "pickup"
-    ? pickupSearchNumber
-    : destinationSearchNumber;
-
-  if(requestNumber !== latestNumber){
-   return;
-  }
-
-  suggestionBox.innerHTML = "";
-
-  const results = (data.features || []).filter(feature=>{
-
-   const properties = feature.properties || {};
-
-   const country = properties.country || "";
-
-   return (
-    country.toLowerCase() === "pakistan" ||
-    properties.city ||
-    properties.district ||
-    properties.locality
-   );
-
-  });
-
-  if(results.length === 0){
-
-   suggestionBox.innerHTML =
-    '<div class="suggestion-item">No matching locations found.</div>';
-
-   suggestionBox.style.display = "block";
-   return;
-
-  }
-
-  results.forEach(feature=>{
-
-   const properties = feature.properties || {};
-
-   const coordinates = feature.geometry.coordinates;
-
-   const lng = coordinates[0];
-   const lat = coordinates[1];
-
-   const name = formatPlaceName(properties);
-
-   const item = document.createElement("div");
-
-   item.className = "suggestion-item";
-
-   const title = document.createElement("strong");
-   title.textContent = name;
-
-   const small = document.createElement("span");
-   small.className = "suggestion-small";
-   small.textContent =
-    [properties.city,properties.state,properties.country]
-     .filter(Boolean)
-     .join(", ");
-
-   item.appendChild(title);
-   item.appendChild(small);
-
-   item.addEventListener("click",()=>{
-
-    setLocation(type,lat,lng,name);
-
-    map.setView([lat,lng],15);
-
-    showMessage(
-     type === "pickup"
-      ? "Pickup location selected."
-      : "Destination selected."
-    );
-
-   });
-
-   suggestionBox.appendChild(item);
-
-  });
-
-  suggestionBox.style.display = "block";
-
- }catch(error){
-
-  console.error("Location search error:",error);
-
-  suggestionBox.innerHTML =
-   '<div class="suggestion-item">Unable to load suggestions. Check your internet connection.</div>';
-
-  suggestionBox.style.display = "block";
-
- }
-
-}
-
-
-/* PICKUP INPUT */
-
-pickupInput.addEventListener("focus",()=>{
-
- mapSelectionMode = "pickup";
-
-});
-
-pickupInput.addEventListener("input",()=>{
-
- pickupCoordinates = null;
-
- if(pickupMarker){
-  map.removeLayer(pickupMarker);
-  pickupMarker = null;
- }
-
- clearRoute();
-
- clearTimeout(pickupTimer);
-
- const query = pickupInput.value;
-
- const requestNumber = ++pickupSearchNumber;
-
- pickupTimer = setTimeout(()=>{
-
-  searchLocations(
-   query,
-   pickupSuggestions,
-   requestNumber,
-   "pickup"
-  );
-
- },400);
-
-});
-
-
-/* DESTINATION INPUT */
-
-destinationInput.addEventListener("focus",()=>{
-
- mapSelectionMode = "destination";
-
-});
-
-destinationInput.addEventListener("input",()=>{
-
- destinationCoordinates = null;
-
- if(destinationMarker){
-  map.removeLayer(destinationMarker);
-  destinationMarker = null;
- }
-
- clearRoute();
-
- clearTimeout(destinationTimer);
-
- const query = destinationInput.value;
-
- const requestNumber = ++destinationSearchNumber;
-
- destinationTimer = setTimeout(()=>{
-
-  searchLocations(
-   query,
-   destinationSuggestions,
-   requestNumber,
-   "destination"
-  );
-
- },400);
-
-});
-
-
-/* CLOSE SUGGESTIONS */
-
-document.addEventListener("click",event=>{
-
- if(
-  !pickupInput.contains(event.target) &&
-  !pickupSuggestions.contains(event.target)
- ){
-  pickupSuggestions.style.display = "none";
- }
-
- if(
-  !destinationInput.contains(event.target) &&
-  !destinationSuggestions.contains(event.target)
- ){
-  destinationSuggestions.style.display = "none";
- }
-
-});
-
-
-/* CURRENT LOCATION */
-
-document.getElementById("locationBtn")
- .addEventListener("click",()=>{
-
- if(!navigator.geolocation){
-
-  showMessage("Location is not supported by this browser.");
-  return;
-
- }
-
- showMessage("Finding your current location...");
-
- navigator.geolocation.getCurrentPosition(position=>{
-
-  const lat = position.coords.latitude;
-  const lng = position.coords.longitude;
-
-  setLocation(
-   "pickup",
-   lat,
-   lng,
-   `My Current Location (${lat.toFixed(5)}, ${lng.toFixed(5)})`
-  );
-
-  map.setView([lat,lng],16);
-
-  showMessage("Your current pickup location has been selected.");
-
- },error=>{
-
-  console.error(error);
-
-  showMessage(
-   "Unable to get location. Please allow location permission."
-  );
-
- },{
-  enableHighAccuracy:true,
-  timeout:15000,
-  maximumAge:30000
- });
-
-});
-
-
-/* ROAD ROUTING */
-
-async function calculateRoute(){
-
- if(!pickupCoordinates || !destinationCoordinates){
-  return;
- }
-
- const requestNumber = ++routeRequestNumber;
-
- routeInfo.classList.remove("hidden");
-
- document.getElementById("distanceText").textContent =
-  "Distance: Calculating...";
-
- document.getElementById("durationText").textContent =
-  "Estimated time: Calculating...";
-
- document.getElementById("ascentText").textContent =
-  "Uphill estimate: Calculating...";
-
- if(routeLine){
-  map.removeLayer(routeLine);
-  routeLine = null;
- }
-
- try{
-
-  const start = pickupCoordinates;
-  const end = destinationCoordinates;
-
-  const url =
-   `https://router.project-osrm.org/route/v1/driving/` +
-   `${start.lng},${start.lat};${end.lng},${end.lat}` +
-   `?overview=full&geometries=geojson`;
-
-  const response = await fetch(url);
-
-  if(!response.ok){
-   throw new Error("Route service unavailable.");
-  }
-
-  const data = await response.json();
-
-  if(requestNumber !== routeRequestNumber){
-   return;
-  }
-
-  if(
-   data.code !== "Ok" ||
-   !data.routes ||
-   !data.routes.length
-  ){
-   throw new Error("No road route found.");
-  }
-
-  const route = data.routes[0];
-
-  currentDistanceKm = route.distance / 1000;
-
-  const durationMinutes = Math.round(route.duration / 60);
-
-  const coordinates =
-   route.geometry.coordinates.map(point=>[
-    point[1],
-    point[0]
-   ]);
-
-  routeLine = L.polyline(
-   coordinates,
-   {
-    color:"#14764c",
-    weight:5,
-    opacity:0.85
-   }
-  ).addTo(map);
-
-  map.fitBounds(routeLine.getBounds(),{
-   padding:[30,30]
-  });
-
-  document.getElementById("distanceText").textContent =
-   "Distance: " + currentDistanceKm.toFixed(2) + " km";
-
-  document.getElementById("durationText").textContent =
-   "Estimated time: " + durationMinutes + " minutes";
-
-  await calculateElevation(
-   route.geometry.coordinates,
-   requestNumber
-  );
-
-  if(requestNumber !== routeRequestNumber){
-   return;
-  }
-
-  calculateFare();
-
- }catch(error){
-
-  if(requestNumber !== routeRequestNumber){
-   return;
-  }
-
-  console.error("Route error:",error);
-
-  currentDistanceKm = null;
-
-  document.getElementById("distanceText").textContent =
-   "Distance: Unable to calculate";
-
-  document.getElementById("durationText").textContent =
-   "Estimated time: Unavailable";
-
-  document.getElementById("ascentText").textContent =
-   "Uphill estimate: Unavailable";
-
-  document.getElementById("suggestedFare").textContent =
-   "Route unavailable";
-
-  document.getElementById("minimumFareText").textContent =
-   "Please try selecting the locations again.";
-
-  fareInput.value = "";
-
-  showMessage(
-   "Unable to calculate the road route. Please try again."
-  );
-
- }
-
-}
-
-
-/* ELEVATION ESTIMATE */
-
-async function calculateElevation(routeCoordinates,requestNumber){
-
- try{
-
-  const sampleCount = Math.min(
-   20,
-   routeCoordinates.length
-  );
-
-  const locations = [];
-
-  for(let i=0;i<sampleCount;i++){
-
-   const index = Math.round(
-    i * (routeCoordinates.length - 1) /
-    Math.max(1,sampleCount - 1)
-   );
-
-   const point = routeCoordinates[index];
-
-   locations.push(
-    point[1].toFixed(5) + "," +
-    point[0].toFixed(5)
-   );
-
-  }
-
-  const url =
-   "https://api.opentopodata.org/v1/srtm90m?locations=" +
-   encodeURIComponent(locations.join("|"));
-
-  const response = await fetch(url);
-
-  if(!response.ok){
-   throw new Error("Elevation service unavailable.");
-  }
-
-  const data = await response.json();
-
-  if(requestNumber !== routeRequestNumber){
-   return;
-  }
-
-  let ascent = 0;
-
-  const elevations = (data.results || [])
-   .map(item=>item.elevation)
-   .filter(value=>typeof value === "number");
-
-  for(let i=1;i<elevations.length;i++){
-
-   const difference =
-    elevations[i] - elevations[i-1];
-
-   if(difference > 0){
-    ascent += difference;
-   }
-
-  }
-
-  currentAscent = ascent;
-
-  document.getElementById("ascentText").textContent =
-   "Estimated uphill climb: " +
-   Math.round(ascent) + " metres";
-
- }catch(error){
-
-  console.warn("Elevation estimate unavailable:",error);
-
-  currentAscent = 0;
-
-  document.getElementById("ascentText").textContent =
-   "Uphill estimate: Unavailable";
-
- }
-
-}
-
-
-/* FARE CALCULATION */
-
-function calculateFare(){
-
- if(currentDistanceKm === null){
-  return;
- }
-
- const vehicle = vehicleInput.value;
-
- const settings = FARE_SETTINGS[vehicle];
-
- // Bike running cost is based directly on the user's local estimate:
- // Rs. 8/km fuel + Rs. 2/km maintenance = Rs. 10/km.
- // Rickshaw and Car retain their provisional per-litre calculations.
- const runningCostPerKm =
-  vehicle === "Bike"
-   ? settings.costPerKm
-   : (FARE_SETTINGS.fuelPricePKR / settings.fuelEfficiency) +
-     settings.operatingCostPerKm;
-
- const runningCost = currentDistanceKm * runningCostPerKm;
-
- const uphillCost =
-  (currentAscent / 100) *
-  settings.uphillCostPer100m;
-
- const calculatedFare =
-  settings.base +
-  runningCost +
-  uphillCost;
-
- const suggestedFare = Math.max(
-  settings.minimum,
-  Math.ceil(calculatedFare / 10) * 10
- );
-
- currentMinimumFare = settings.minimum;
- currentSuggestedFare = suggestedFare;
-
- document.getElementById("suggestedFare").textContent =
-  "Rs. " + money(suggestedFare);
-
- document.getElementById("minimumFareText").textContent =
-  `${vehicle} minimum fare: Rs. ${money(settings.minimum)}. ` +
-  `Estimated fare is based on distance, fuel and uphill climb.`;
-
- fareInput.min = settings.minimum;
- fareInput.value = suggestedFare;
-
-}
-
-
-/* VEHICLE CHANGE */
-
-vehicleInput.addEventListener("change",()=>{
-
- if(currentDistanceKm !== null){
-  calculateFare();
- }
-
-});
-
-
-/* AUTHENTICATION */
-
-onAuthStateChanged(auth,async user=>{
-
- if(user){
-
-  currentUser = user;
-
-  if(latestRideId){
-   trackRide(latestRideId);
-  }
-
- }else{
-
-  try{
-
-   await signInAnonymously(auth);
-
-  }catch(error){
-
-   console.error(error);
-
-   showMessage(
-    "Passenger login error: " + error.message
-   );
-
-  }
-
- }
-
-});
-
-
-/* BOOK RIDE */
-
-bookBtn.addEventListener("click",async()=>{
-
- hideMessage();
-
- if(!currentUser){
-
-  showMessage(
-   "Please wait. Passenger account is loading."
-  );
-
-  return;
-
- }
-
- const pickup = pickupInput.value.trim();
- const destination = destinationInput.value.trim();
-
- const vehicle = vehicleInput.value;
-
- const fare = Number(fareInput.value);
-
- if(!pickup || !destination){
-
-  showMessage(
-   "Please enter your pickup and destination."
-  );
-
-  return;
-
- }
-
- if(!pickupCoordinates || !destinationCoordinates){
-
-  showMessage(
-   "Please select both pickup and destination from the location suggestions or map."
-  );
-
-  return;
-
- }
-
- if(currentDistanceKm === null){
-
-  showMessage(
-   "Please wait for the route and fare calculation."
-  );
-
-  return;
-
- }
-
- if(!Number.isFinite(fare) || fare < currentMinimumFare){
-
-  showMessage(
-   `The minimum ${vehicle} fare is Rs. ${money(currentMinimumFare)}.`
-  );
-
-  return;
-
- }
-
- if(fare > 1000000){
-
-  showMessage("Please enter a reasonable fare.");
-
-  return;
-
- }
-
- bookBtn.disabled = true;
- bookBtn.textContent = "Finding a Ride...";
-
- try{
-
-  /*
-   IMPORTANT:
-   These six fields match the existing
-   Firestore rideRequests create rules.
-   */
-
-  const rideRef = await addDoc(
-   collection(db,"rideRequests"),
-   {
-    ownerUid:currentUser.uid,
-    pickup,
-    destination,
-    vehicle,
-    fare,
-    status:"requested",
-    createdAt:serverTimestamp()
-   }
-  );
-
-  latestRideId = rideRef.id;
-
-  localStorage.setItem(
-   "yemberLatestRideId",
-   latestRideId
-  );
-
-  trackRide(latestRideId);
-
-  showMessage(
-   "Your ride request has been sent successfully!"
-  );
-
- }catch(error){
-
-  console.error(error);
-
-  showMessage(
-   "Booking error: " + error.message
-  );
-
- }finally{
-
-  bookBtn.disabled = false;
-  bookBtn.textContent = "Find a Ride";
-
- }
-
-});
-
-
-/* TRACK RIDE */
-
-function trackRide(rideId){
-
- if(rideUnsubscribe){
-  rideUnsubscribe();
- }
-
- rideUnsubscribe = onSnapshot(
-  doc(db,"rideRequests",rideId),
-
-  snapshot=>{
-
-   if(!snapshot.exists()){
-
-    tracking.innerHTML =
-     "<p>Ride not found.</p>";
-
-    return;
-
-   }
-
-   const ride = snapshot.data();
-
-   if(ride.ownerUid !== currentUser.uid){
-
-    tracking.innerHTML =
-     "<p>This ride does not belong to your account.</p>";
-
-    return;
-
-   }
-
-   currentCounterFare =
-    ride.counterFare ?? null;
-
-   let html = `
-
-    <div class="ride-details">
-
-     <p>
-      <strong>Pickup:</strong>
-      ${escapeHTML(ride.pickup)}
-     </p>
-
-     <p>
-      <strong>Destination:</strong>
-      ${escapeHTML(ride.destination)}
-     </p>
-
-     <p>
-      <strong>Vehicle:</strong>
-      ${escapeHTML(ride.vehicle)}
-     </p>
-
-     <p>
-      <strong>Your Original Offer:</strong>
-      Rs. ${money(ride.fare)}
-     </p>
-
-     <p>
-      <strong>Agreed Fare:</strong>
-      ${
-       ride.agreedFare != null
-        ? "Rs. " + money(ride.agreedFare)
-        : "Awaiting your decision"
-      }
-     </p>
-
-     <p>
-      <strong>Ride ID:</strong>
-      ${escapeHTML(rideId)}
-     </p>
-
-    </div>
-
-   `;
-
-
-   if(ride.status === "requested"){
-
-    html += `
-     <p class="status">
-      Waiting for a driver to accept your ride...
-     </p>
-    `;
-
-   }
-
-
-   if(ride.status === "countered"){
-
-    html += `
-
-     <div class="counter">
-
-      <h3>Driver's Counter-offer</h3>
-
-      <p>
-       <strong>
-        Driver proposes: Rs. ${money(ride.counterFare)}
-       </strong>
-      </p>
-
-      <p>
-       Driver: ${escapeHTML(ride.driverName || "YEMBER Driver")}
-      </p>
-
-      <p>
-       Accept this amount to confirm your ride,
-       or decline it.
-      </p>
-
-      <button id="acceptCounter">
-       Accept Counter-offer
-      </button>
-
-      <button
-       class="danger"
-       id="declineCounter">
-       Decline Counter-offer
-      </button>
-
-     </div>
-
-    `;
-
-   }
-
-
-   if(ride.status === "accepted"){
-
-    html += `
-
-     <p class="status">Ride Accepted</p>
-
-     <p>
-      Driver:
-      <strong>
-       ${escapeHTML(ride.driverName || "YEMBER Driver")}
-      </strong>
-     </p>
-
-     <p>Your driver is on the way.</p>
-
-    `;
-
-   }
-
-
-   if(ride.status === "completed"){
-
-    html += `
-     <h3>
-      🎉 Your ride has been completed.
-      Thank you for choosing YEMBER!
-     </h3>
-    `;
-
-    if(driverMarker){
-
-     map.removeLayer(driverMarker);
-     driverMarker = null;
-
-    }
-
-   }
-
-
-   if(ride.status === "declined"){
-
-    html += `
-     <p class="status">
-      You declined the driver's counter-offer.
-     </p>
-
-     <p>You can make a new ride request.</p>
-    `;
-
-   }
-
-
-   tracking.innerHTML = html;
-
-
-   /* ACCEPT COUNTER-OFFER */
-
-   const acceptButton =
-    document.getElementById("acceptCounter");
-
-   if(acceptButton){
-
-    acceptButton.addEventListener("click",async()=>{
-
-     acceptButton.disabled = true;
-
-     try{
-
-      await updateDoc(
-       doc(db,"rideRequests",rideId),
-       {
-        status:"accepted",
-        agreedFare:currentCounterFare,
-        passengerAcceptedAt:serverTimestamp()
-       }
-      );
-
-      showMessage(
-       "Counter-offer accepted! Your ride is confirmed."
-      );
-
-     }catch(error){
-
-      showMessage(
-       "Error: " + error.message
-      );
-
-      acceptButton.disabled = false;
-
-     }
-
-    });
-
-   }
-
-
-   /* DECLINE COUNTER-OFFER */
-
-   const declineButton =
-    document.getElementById("declineCounter");
-
-   if(declineButton){
-
-    declineButton.addEventListener("click",async()=>{
-
-     declineButton.disabled = true;
-
-     try{
-
-      await updateDoc(
-       doc(db,"rideRequests",rideId),
-       {
-        status:"declined",
-        passengerRespondedAt:serverTimestamp()
-       }
-      );
-
-      showMessage(
-       "Counter-offer declined."
-      );
-
-     }catch(error){
-
-      showMessage(
-       "Error: " + error.message
-      );
-
-      declineButton.disabled = false;
-
-     }
-
-    });
-
-   }
-
-
-   /* LIVE DRIVER GPS */
-
-   if(
-    ride.status === "accepted" &&
-    typeof ride.driverLat === "number" &&
-    typeof ride.driverLng === "number"
-   ){
-
-    const position = [
-     ride.driverLat,
-     ride.driverLng
-    ];
-
-    if(!driverMarker){
-
-     driverMarker = L.marker(position)
-      .addTo(map)
-      .bindPopup("YEMBER Driver Location");
-
-    }else{
-
-     driverMarker.setLatLng(position);
-
-    }
-
-   }
-
-  },
-
-  error=>{
-
-   console.error(error);
-
-   showMessage(
-    "Tracking error: " + error.message
-   );
-
-  }
-
- );
-
-}
-
-
-/* MAP SIZE FIX */
-
-setTimeout(()=>{
- map.invalidateSize();
-},500);
 
 </script>
 
